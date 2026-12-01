@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/icon_registry.dart';
 
-                                                                        
-                                                                            
-                                                                       
 class SavingsGoal {
   final String id;
   final String name;

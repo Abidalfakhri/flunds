@@ -105,7 +105,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
         icon: _icon,
         color: _color,
       );
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Target menabung dibuat')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Target dibuat')));
     }
     Navigator.pop(context);
   }
@@ -114,7 +114,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Hapus target?',
-      message: 'Target "${widget.existing!.name}" akan dihapus permanen.',
+      message: 'Target ${widget.existing!.name} akan dihapus permanen.',
     );
     if (!confirmed) return;
     final removed = appData.deleteGoal(widget.existing!.id);
@@ -123,7 +123,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Target ini sudah tidak tersedia.')),
+        const SnackBar(content: Text('Target ini sudah tidak ada.')),
       );
     }
   }
@@ -132,10 +132,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEditing ? 'Ubah Target' : 'Target Menabung Baru'),
+        title: Text(widget.isEditing ? 'Ubah target' : 'Target baru'),
         actions: [
           if (widget.isEditing)
-            IconButton(icon: const Icon(Icons.delete_outline, color: FlundsColors.expense), onPressed: _delete),
+            IconButton(tooltip: 'Hapus target', icon: Icon(Icons.delete_outline, color: context.pal.expense), onPressed: _delete),
         ],
       ),
       body: Center(
@@ -148,7 +148,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Nama target (mis. Beli mesin baru)'),
+                  decoration: const InputDecoration(labelText: 'Nama target, misalnya mesin baru'),
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
                 ),
                 const SizedBox(height: 14),
@@ -156,7 +156,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   controller: _targetController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [AmountInputFormatter()],
-                  decoration: const InputDecoration(labelText: 'Jumlah target', prefixText: 'Rp '),
+                  decoration: const InputDecoration(labelText: 'Nominal target', prefixText: 'Rp '),
                   validator: (v) {
                     final n = int.tryParse((v ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
                     if (n == null || n <= 0) return 'Masukkan jumlah target yang valid';
@@ -168,13 +168,13 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   controller: _currentController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [AmountInputFormatter()],
-                  decoration: const InputDecoration(labelText: 'Uang yang sudah terkumpul', prefixText: 'Rp '),
+                  decoration: const InputDecoration(labelText: 'Sudah terkumpul', prefixText: 'Rp '),
                 ),
                 const SizedBox(height: 14),
                 OutlinedButton.icon(
                   onPressed: _pickDate,
                   icon: const Icon(Icons.event_outlined, size: 16),
-                  label: Text('Target tercapai sebelum: ${_targetDate.day}/${_targetDate.month}/${_targetDate.year}'),
+                  label: Text('Tercapai sebelum ${formatDateFull(_targetDate)}'),
                 ),
                 const SizedBox(height: 18),
                 Text('Ikon', style: Theme.of(context).textTheme.bodySmall),
@@ -191,11 +191,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: selected ? _color.withValues(alpha: 0.15) : FlundsColors.surface,
+                          color: selected ? _color.withValues(alpha: 0.15) : context.pal.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: selected ? _color : FlundsColors.surfaceLine, width: selected ? 1.6 : 1),
+                          border: Border.all(color: selected ? _color : context.pal.line, width: selected ? 1.6 : 1),
                         ),
-                        child: Icon(icon, size: 19, color: selected ? _color : FlundsColors.textMuted),
+                        child: Icon(icon, size: 19, color: selected ? _color : context.pal.muted),
                       ),
                     );
                   }).toList(),
@@ -216,7 +216,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                         decoration: BoxDecoration(
                           color: color,
                           shape: BoxShape.circle,
-                          border: selected ? Border.all(color: FlundsColors.textPrimary, width: 2) : null,
+                          border: selected ? Border.all(color: context.pal.text, width: 2) : null,
                         ),
                         child: selected ? const Icon(Icons.check, color: Colors.white, size: 16) : null,
                       ),
@@ -226,7 +226,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _submit,
-                  child: Text(widget.isEditing ? 'Simpan Perubahan' : 'Simpan Target'),
+                  child: Text(widget.isEditing ? 'Simpan perubahan' : 'Simpan'),
                 ),
               ],
             ),

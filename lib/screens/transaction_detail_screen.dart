@@ -24,7 +24,8 @@ class TransactionDetailScreen extends StatelessWidget {
           }
           final category = appData.categoryById(item.categoryId);
           final isIncome = category.isIncome;
-          final amountColor = isIncome ? FlundsColors.income : FlundsColors.expense;
+          final pal = context.pal;
+          final amountColor = isIncome ? pal.income : pal.expense;
 
           return Center(
             child: ConstrainedBox(
@@ -36,7 +37,7 @@ class TransactionDetailScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: isIncome ? FlundsColors.incomeSoft : FlundsColors.expenseSoft,
+                      color: isIncome ? pal.incomeSoft : pal.expenseSoft,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -44,7 +45,7 @@ class TransactionDetailScreen extends StatelessWidget {
                         Container(
                           width: 52,
                           height: 52,
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                          decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(16)),
                           child: Icon(category.icon, color: category.color, size: 26),
                         ),
                         const SizedBox(height: 12),
@@ -60,7 +61,7 @@ class TransactionDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   _DetailRow(label: 'Kategori', value: category.name),
                   _DetailRow(label: 'Tanggal', value: formatDateFull(item.date)),
-                  _DetailRow(label: 'Jenis dana', value: item.isPersonal ? 'Pribadi (owner)' : 'Bisnis'),
+                  _DetailRow(label: 'Jenis dana', value: item.isPersonal ? 'Pribadi' : 'Bisnis'),
                   if (item.note.trim().isNotEmpty) _DetailRow(label: 'Catatan', value: item.note),
                   const SizedBox(height: 24),
                   if (isIncome) ...[
@@ -72,7 +73,7 @@ class TransactionDetailScreen extends StatelessWidget {
                           MaterialPageRoute(builder: (_) => ReceiptScreen(transaction: item)),
                         ),
                         icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                        label: const Text('Buat Nota / Bukti Pembayaran'),
+                        label: const Text('Buat nota pembayaran'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -80,7 +81,7 @@ class TransactionDetailScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
+                        child: ElevatedButton.icon(
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => TransactionFormScreen(existing: item)),
@@ -91,19 +92,19 @@ class TransactionDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: ElevatedButton.icon(
+                        child: OutlinedButton.icon(
                           onPressed: () async {
                             final confirmed = await showConfirmDialog(
                               context,
                               title: 'Hapus transaksi?',
-                              message: 'Transaksi "${item.title}" akan dihapus permanen dan mempengaruhi saldo & runway.',
+                              message: 'Transaksi ${item.title} akan dihapus permanen dan ikut mengubah saldo kas.',
                             );
                             if (confirmed) {
                               appData.deleteTransaction(item.id);
                               if (context.mounted) Navigator.pop(context);
                             }
                           },
-                          style: ElevatedButton.styleFrom(backgroundColor: FlundsColors.expense),
+                          style: OutlinedButton.styleFrom(foregroundColor: pal.expense, side: BorderSide(color: pal.expense)),
                           icon: const Icon(Icons.delete_outline, size: 18),
                           label: const Text('Hapus'),
                         ),

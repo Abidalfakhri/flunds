@@ -9,10 +9,6 @@ import 'category_form_screen.dart';
 class TransactionFormScreen extends StatefulWidget {
   final TransactionItem? existing;
 
-                                                                          
-                                                                            
-                                                                          
-                                                
   final CategoryType? initialType;
 
   const TransactionFormScreen({super.key, this.existing, this.initialType});
@@ -98,7 +94,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_categoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih atau buat kategori terlebih dahulu')),
+        const SnackBar(content: Text('Pilih kategori dulu')),
       );
       return;
     }
@@ -118,7 +114,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       );
       if (!updated) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Transaksi tidak bisa diperbarui. Data mungkin sudah berubah.')),
+          const SnackBar(content: Text('Transaksi gagal diperbarui. Datanya mungkin sudah berubah.')),
         );
         return;
       }
@@ -134,7 +130,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(widget.isEditing ? 'Transaksi diperbarui' : 'Transaksi disimpan')),
+      SnackBar(content: Text(widget.isEditing ? 'Transaksi diperbarui' : 'Transaksi dicatat')),
     );
     Navigator.pop(context);
   }
@@ -142,8 +138,8 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   @override
   Widget build(BuildContext context) {
     final title = widget.isEditing
-        ? 'Ubah Transaksi'
-        : (_type == CategoryType.income ? 'Tambah Pemasukan' : 'Tambah Pengeluaran');
+        ? 'Ubah transaksi'
+        : (_type == CategoryType.income ? 'Catat uang masuk' : 'Catat uang keluar');
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -163,7 +159,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    Text('Jenis transaksi', style: Theme.of(context).textTheme.bodySmall),
+                    Text('Jenis', style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 8),
                     SegmentedButton<CategoryType>(
                       segments: const [
@@ -176,8 +172,8 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _titleController,
-                      decoration: const InputDecoration(labelText: 'Judul transaksi'),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Judul wajib diisi' : null,
+                      decoration: const InputDecoration(labelText: 'Nama transaksi'),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama transaksi wajib diisi' : null,
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -195,7 +191,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     OutlinedButton.icon(
                       onPressed: _pickDate,
                       icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                      label: Text('${_date.day}/${_date.month}/${_date.year}'),
+                      label: Text('Tanggal ${formatDateFull(_date)}'),
                     ),
                     const SizedBox(height: 14),
                     Text('Kategori', style: Theme.of(context).textTheme.bodySmall),
@@ -206,10 +202,9 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       children: [
                         for (final c in categories)
                           ChoiceChip(
-                            avatar: Icon(c.icon, size: 16, color: c.id == _categoryId ? FlundsColors.primary : FlundsColors.textMuted),
+                            avatar: Icon(c.icon, size: 16, color: c.id == _categoryId ? context.pal.primary : context.pal.muted),
                             label: Text(c.name),
                             selected: c.id == selectedCategoryId,
-                            selectedColor: FlundsColors.primarySoft,
                             onSelected: (_) => setState(() => _categoryId = c.id),
                           ),
                         ActionChip(
@@ -230,12 +225,12 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       contentPadding: EdgeInsets.zero,
                       value: _isPersonal,
                       onChanged: (v) => setState(() => _isPersonal = v),
-                      title: const Text('Dana pribadi (bukan operasional bisnis)'),
+                      title: const Text('Uang pribadi, bukan untuk usaha'),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: _submit,
-                      child: Text(widget.isEditing ? 'Simpan Perubahan' : 'Simpan Transaksi'),
+                      child: Text(widget.isEditing ? 'Simpan perubahan' : 'Simpan'),
                     ),
                   ],
                 ),

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
-                                                                         
-                                                          
 class AuthScaffold extends StatelessWidget {
   final Widget child;
   final bool showBack;
@@ -39,11 +37,11 @@ class AuthLogo extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: FlundsColors.primary,
+            color: context.pal.primary,
             borderRadius: BorderRadius.circular(13),
           ),
           alignment: Alignment.center,
-          child: const Icon(Icons.eco_outlined, color: Colors.white, size: 22),
+          child: Icon(Icons.eco_outlined, color: context.pal.onPrimary, size: 22),
         ),
         const SizedBox(width: 12),
         Text('Flunds', style: Theme.of(context).textTheme.titleLarge),
@@ -93,7 +91,7 @@ class _PasswordFieldState extends State<PasswordField> {
           icon: Icon(
             _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
             size: 20,
-            color: FlundsColors.textMuted,
+            color: context.pal.muted,
           ),
           onPressed: () => setState(() => _hidden = !_hidden),
         ),
@@ -102,7 +100,6 @@ class _PasswordFieldState extends State<PasswordField> {
   }
 }
 
-                                          
 class LoadingButton extends StatelessWidget {
   final String label;
   final bool loading;
@@ -120,10 +117,10 @@ class LoadingButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: loading ? null : onPressed,
       child: loading
-          ? const SizedBox(
+          ? SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+              child: CircularProgressIndicator(strokeWidth: 2.4, color: context.pal.onPrimary),
             )
           : Text(label),
     );
@@ -140,12 +137,12 @@ class AuthErrorBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: FlundsColors.expenseSoft,
+        color: context.pal.expenseSoft,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, size: 18, color: FlundsColors.expense),
+          Icon(Icons.error_outline, size: 18, color: context.pal.expense),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -153,7 +150,7 @@ class AuthErrorBanner extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: FlundsColors.expense),
+                  ?.copyWith(color: context.pal.expense),
             ),
           ),
         ],

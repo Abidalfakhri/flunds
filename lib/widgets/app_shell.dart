@@ -10,17 +10,10 @@ import 'bottom_nav.dart';
 import 'nav_destinations.dart';
 import 'quick_add_sheet.dart';
 
-class AppShell extends StatefulWidget {
+class AppShell extends StatelessWidget {
   const AppShell({super.key});
 
-  @override
-  State<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends State<AppShell> {
-  int _index = 0;
-
-  final List<Widget> _screens = const [
+  static const _screens = <Widget>[
     DashboardScreen(),
     TransactionsListScreen(),
     DebtsScreen(),
@@ -28,67 +21,95 @@ class _AppShellState extends State<AppShell> {
     ProfileSettingsScreen(),
   ];
 
+  // Tombol Catat hanya muncul di tab yang berisi daftar, supaya tidak menutupi form.
+  static const _tabsWithAdd = {tabHome, tabTransactions, tabDebts};
+
   @override
   Widget build(BuildContext context) {
-    final isWide = context.useRailNavigation;
+    return ValueListenableBuilder<int>(
+      valueListenable: shellTab,
+      builder: (context, index, _) {
+        final body = IndexedStack(index: index, children: _screens);
+        return context.useRailNavigation
+            ? _wide(context, index, body)
+            : _narrow(context, index, body);
+      },
+    );
+  }
 
-    if (isWide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              selectedIndex: _index,
-              scrollable: true,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              backgroundColor: FlundsColors.surface,
-              labelType: NavigationRailLabelType.all,
-              leading: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(color: FlundsColors.primary, borderRadius: BorderRadius.circular(12)),
-                      alignment: Alignment.center,
-                      child: const Icon(Icons.eco_outlined, color: Colors.white, size: 20),
-                    ),
-                    const SizedBox(height: 18),
-                    FloatingActionButton(
-                      heroTag: 'fab-rail',
-                      onPressed: () => showQuickAddSheet(context),
-                      backgroundColor: FlundsColors.accent,
-                      elevation: 0,
-                      child: const Icon(Icons.add, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-              destinations: flundsDestinations
-                  .map((d) => NavigationRailDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.activeIcon),
-                        label: Text(d.label),
-                      ))
-                  .toList(),
-            ),
-            const VerticalDivider(width: 1, color: FlundsColors.surfaceLine),
-            Expanded(child: IndexedStack(index: _index, children: _screens)),
-          ],
-        ),
-      );
-    }
+  Widget _narrow(BuildContext context, int index, Widget body) {
+    return Scaffold(
+      body: body,
+      floatingActionButton: _tabsWithAdd.contains(index)
+          ? FloatingActionButton.extended(
+              heroTag: 'fab-main',
+              onPressed: () => showQuickAddSheet(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Catat'),
+            )
+          : null,
+      bottomNavigationBar: FlundsBottomNav(
+        currentIndex: index,
+        onTap: (i) => shellTab.value = i,
+      ),
+    );
+  }
+
+  Widget _wide(BuildContext context, int index, Widget body) {
+    final pal = context.pal;
+    final extended = context.isExpanded;
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'fab-main',
-        onPressed: () => showQuickAddSheet(context),
-        backgroundColor: FlundsColors.accent,
-        elevation: 0,
-        child: const Icon(Icons.add, color: Colors.white),
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: index,
+            extended: extended,
+            scrollable: true,
+            labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            onDestinationSelected: (i) => shellTab.value = i,
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: pal.primary, borderRadius: BorderRadius.circular(12)),
+                    alignment: Alignment.center,
+                    child: Icon(Icons.eco_outlined, color: pal.onPrimary, size: 20),
+                  ),
+                  const SizedBox(height: 18),
+                  if (extended)
+                    FloatingActionButton.extended(
+                      heroTag: 'fab-rail',
+                      onPressed: () => showQuickAddSheet(context),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Catat'),
+                    )
+                  else
+                    FloatingActionButton(
+                      heroTag: 'fab-rail',
+                      tooltip: 'Catat',
+                      onPressed: () => showQuickAddSheet(context),
+                      child: const Icon(Icons.add),
+                    ),
+                ],
+              ),
+            ),
+            destinations: [
+              for (final d in flundsDestinations)
+                NavigationRailDestination(
+                  icon: Icon(d.icon),
+                  selectedIcon: Icon(d.activeIcon),
+                  label: Text(d.label),
+                ),
+            ],
+          ),
+          VerticalDivider(width: 1, color: pal.line),
+          Expanded(child: body),
+        ],
       ),
-      bottomNavigationBar: FlundsBottomNav(currentIndex: _index, onTap: (i) => setState(() => _index = i)),
     );
   }
 }

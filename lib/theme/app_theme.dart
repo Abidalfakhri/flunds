@@ -1,165 +1,327 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class FlundsColors {
-  FlundsColors._();
+@immutable
+class FlundsPalette extends ThemeExtension<FlundsPalette> {
+  const FlundsPalette({
+    required this.bg,
+    required this.surface,
+    required this.line,
+    required this.text,
+    required this.muted,
+    required this.primary,
+    required this.primarySoft,
+    required this.onPrimary,
+    required this.heroStart,
+    required this.heroEnd,
+    required this.accent,
+    required this.accentSoft,
+    required this.onAccent,
+    required this.info,
+    required this.infoSoft,
+    required this.income,
+    required this.incomeSoft,
+    required this.expense,
+    required this.expenseSoft,
+    required this.warning,
+    required this.warningSoft,
+  });
 
-  static const primary = Color(0xFF1B5E4F);
-  static const primaryDark = Color(0xFF123F36);
-  static const primarySoft = Color(0xFFDCEAE2);
+  final Color bg;
+  final Color surface;
+  final Color line;
+  final Color text;
+  final Color muted;
+  final Color primary;
+  final Color primarySoft;
+  final Color onPrimary;
+  final Color heroStart;
+  final Color heroEnd;
+  final Color accent;
+  final Color accentSoft;
+  final Color onAccent;
+  final Color info;
+  final Color infoSoft;
+  final Color income;
+  final Color incomeSoft;
+  final Color expense;
+  final Color expenseSoft;
+  final Color warning;
+  final Color warningSoft;
 
-  static const accent = Color(0xFFD97757);
-  static const accentSoft = Color(0xFFF4E1D6);
+  static const light = FlundsPalette(
+    bg: Color(0xFFFBF8F3),
+    surface: Color(0xFFFFFFFF),
+    line: Color(0xFFEDE7DB),
+    text: Color(0xFF211D17),
+    muted: Color(0xFF6F695D),
+    primary: Color(0xFF1B5E4F),
+    primarySoft: Color(0xFFDCEAE2),
+    onPrimary: Color(0xFFFFFFFF),
+    heroStart: Color(0xFF1B5E4F),
+    heroEnd: Color(0xFF123F36),
+    accent: Color(0xFFD97757),
+    accentSoft: Color(0xFFF4E1D6),
+    onAccent: Color(0xFFFFFFFF),
+    info: Color(0xFF1B537F),
+    infoSoft: Color(0xFFE4EDF7),
+    income: Color(0xFF2F7A4D),
+    incomeSoft: Color(0xFFE1F0E6),
+    expense: Color(0xFFC1533A),
+    expenseSoft: Color(0xFFF8E3DE),
+    warning: Color(0xFFB2790A),
+    warningSoft: Color(0xFFFBEBD2),
+  );
 
-  static const ownerCutBg = Color(0xFFE4EDF7);
-  static const ownerCutText = Color(0xFF1B537F);
+  static const dark = FlundsPalette(
+    bg: Color(0xFF0E1411),
+    surface: Color(0xFF161E1A),
+    line: Color(0xFF26332C),
+    text: Color(0xFFE9EFEA),
+    muted: Color(0xFF97A59C),
+    primary: Color(0xFF5CC2A2),
+    primarySoft: Color(0xFF1B3A31),
+    onPrimary: Color(0xFF06241B),
+    heroStart: Color(0xFF1F6A58),
+    heroEnd: Color(0xFF134236),
+    accent: Color(0xFFE8916D),
+    accentSoft: Color(0xFF3A261D),
+    onAccent: Color(0xFF2B140B),
+    info: Color(0xFF8FC3F0),
+    infoSoft: Color(0xFF152A3D),
+    income: Color(0xFF6FD49B),
+    incomeSoft: Color(0xFF17301F),
+    expense: Color(0xFFFF8E78),
+    expenseSoft: Color(0xFF3B211B),
+    warning: Color(0xFFE8B04A),
+    warningSoft: Color(0xFF362B13),
+  );
 
-  static const income = Color(0xFF2F7A4D);
-  static const incomeSoft = Color(0xFFE1F0E6);
-  static const expense = Color(0xFFC1533A);
-  static const expenseSoft = Color(0xFFF8E3DE);
+  @override
+  FlundsPalette copyWith() => this;
 
-  static const warning = Color(0xFFB2790A);
-  static const warningSoft = Color(0xFFFBEBD2);
+  @override
+  FlundsPalette lerp(ThemeExtension<FlundsPalette>? other, double t) =>
+      t < 0.5 || other is! FlundsPalette ? this : other;
+}
 
-  static const scaffoldBg = Color(0xFFFBF8F3);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceLine = Color(0xFFEDE7DB);
-
-  static const textPrimary = Color(0xFF211D17);
-  static const textMuted = Color(0xFF6F695D);
+extension FlundsPaletteX on BuildContext {
+  FlundsPalette get pal =>
+      Theme.of(this).extension<FlundsPalette>() ?? FlundsPalette.light;
 }
 
 class FlundsTheme {
   FlundsTheme._();
 
-  static ThemeData get light {
-    final base = ColorScheme.fromSeed(
-      seedColor: FlundsColors.primary,
-      brightness: Brightness.light,
-      surface: FlundsColors.surface,
+  static final ThemeData light = _build(FlundsPalette.light, Brightness.light);
+  static final ThemeData dark = _build(FlundsPalette.dark, Brightness.dark);
+
+  static ThemeData _build(FlundsPalette p, Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: FlundsPalette.light.primary,
+      brightness: brightness,
+    ).copyWith(
+      primary: p.primary,
+      onPrimary: p.onPrimary,
+      primaryContainer: p.primarySoft,
+      onPrimaryContainer: p.primary,
+      secondary: p.accent,
+      onSecondary: p.onAccent,
+      secondaryContainer: p.primarySoft,
+      onSecondaryContainer: p.primary,
+      surface: p.surface,
+      onSurface: p.text,
+      onSurfaceVariant: p.muted,
+      surfaceContainerHighest: p.line,
+      outline: p.line,
+      outlineVariant: p.line,
+      error: p.expense,
     );
 
-    final colorScheme = base.copyWith(
-      primary: FlundsColors.primary,
-      secondary: FlundsColors.accent,
-      surface: FlundsColors.surface,
-      error: FlundsColors.expense,
-    );
-
-    final headingFont = GoogleFonts.sora();
-    final bodyFont = GoogleFonts.plusJakartaSans();
+    final heading = GoogleFonts.sora();
+    final body = GoogleFonts.plusJakartaSans();
 
     final textTheme = TextTheme(
-      displaySmall: headingFont.copyWith(fontSize: 30, fontWeight: FontWeight.w700, color: FlundsColors.textPrimary, letterSpacing: -0.5),
-      headlineSmall: headingFont.copyWith(fontSize: 22, fontWeight: FontWeight.w700, color: FlundsColors.textPrimary, letterSpacing: -0.3),
-      titleLarge: headingFont.copyWith(fontSize: 18, fontWeight: FontWeight.w600, color: FlundsColors.textPrimary),
-      titleMedium: bodyFont.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: FlundsColors.textPrimary),
-      titleSmall: bodyFont.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: FlundsColors.textPrimary),
-      bodyLarge: bodyFont.copyWith(fontSize: 15, color: FlundsColors.textPrimary, height: 1.4),
-      bodyMedium: bodyFont.copyWith(fontSize: 13.5, color: FlundsColors.textPrimary, height: 1.4),
-      bodySmall: bodyFont.copyWith(fontSize: 12, color: FlundsColors.textMuted),
-      labelLarge: bodyFont.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+      displaySmall: heading.copyWith(fontSize: 30, fontWeight: FontWeight.w700, color: p.text, letterSpacing: -0.5),
+      headlineSmall: heading.copyWith(fontSize: 22, fontWeight: FontWeight.w700, color: p.text, letterSpacing: -0.3),
+      titleLarge: heading.copyWith(fontSize: 18, fontWeight: FontWeight.w600, color: p.text),
+      titleMedium: body.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: p.text),
+      titleSmall: body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: p.text),
+      bodyLarge: body.copyWith(fontSize: 15, color: p.text, height: 1.4),
+      bodyMedium: body.copyWith(fontSize: 13.5, color: p.text, height: 1.4),
+      bodySmall: body.copyWith(fontSize: 12, color: p.muted, height: 1.35),
+      labelLarge: body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
     );
+
+    OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: FlundsColors.scaffoldBg,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: p.bg,
       textTheme: textTheme,
-      fontFamily: bodyFont.fontFamily,
+      fontFamily: body.fontFamily,
+      extensions: <ThemeExtension<dynamic>>[p],
       appBarTheme: AppBarTheme(
-        backgroundColor: FlundsColors.scaffoldBg,
+        backgroundColor: p.bg,
+        foregroundColor: p.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: headingFont.copyWith(fontSize: 19, fontWeight: FontWeight.w700, color: FlundsColors.textPrimary),
-        iconTheme: const IconThemeData(color: FlundsColors.textPrimary),
+        titleTextStyle: heading.copyWith(fontSize: 19, fontWeight: FontWeight.w700, color: p.text),
+        iconTheme: IconThemeData(color: p.text),
       ),
       cardTheme: CardThemeData(
-        color: FlundsColors.surface,
+        color: p.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: FlundsColors.surfaceLine),
+          side: BorderSide(color: p.line),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: FlundsColors.surface,
-        selectedColor: FlundsColors.primarySoft,
-        side: const BorderSide(color: FlundsColors.surfaceLine),
-        labelStyle: bodyFont.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: FlundsColors.textPrimary),
+        backgroundColor: p.surface,
+        selectedColor: p.primarySoft,
+        checkmarkColor: p.primary,
+        side: BorderSide(color: p.line),
+        labelStyle: body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.text),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: FlundsColors.surface,
+        fillColor: p.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: FlundsColors.surfaceLine),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: FlundsColors.surfaceLine),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: FlundsColors.primary, width: 1.6),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: FlundsColors.expense, width: 1.4),
-        ),
-        labelStyle: bodyFont.copyWith(color: FlundsColors.textMuted, fontSize: 13.5),
+        border: border(p.line),
+        enabledBorder: border(p.line),
+        focusedBorder: border(p.primary, 1.6),
+        errorBorder: border(p.expense, 1.4),
+        focusedErrorBorder: border(p.expense, 1.6),
+        labelStyle: body.copyWith(color: p.muted, fontSize: 13.5),
+        hintStyle: body.copyWith(color: p.muted, fontSize: 13.5),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: FlundsColors.primary,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: FlundsColors.primary.withValues(alpha: 0.4),
+          backgroundColor: p.primary,
+          foregroundColor: p.onPrimary,
+          disabledBackgroundColor: p.primary.withValues(alpha: 0.4),
+          disabledForegroundColor: p.onPrimary.withValues(alpha: 0.7),
           elevation: 0,
           minimumSize: const Size.fromHeight(50),
-          textStyle: bodyFont.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
+          textStyle: body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: FlundsColors.textPrimary,
-          side: const BorderSide(color: FlundsColors.surfaceLine),
+          foregroundColor: p.text,
+          side: BorderSide(color: p.line),
           minimumSize: const Size.fromHeight(48),
-          textStyle: bodyFont.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: FlundsColors.primary,
-          textStyle: bodyFont.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
+          foregroundColor: p.primary,
+          textStyle: body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: FlundsColors.surfaceLine, thickness: 1, space: 1),
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? FlundsColors.primary : Colors.white),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? FlundsColors.primarySoft : FlundsColors.surfaceLine),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: p.accent,
+        foregroundColor: p.onAccent,
+        elevation: 1,
+        extendedTextStyle: body.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: FlundsColors.textPrimary,
-        contentTextStyle: bodyFont.copyWith(color: Colors.white, fontSize: 13.5),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? p.primarySoft : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? p.primary : p.text,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: p.line)),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: p.primary,
+        unselectedLabelColor: p.muted,
+        indicatorColor: p.primary,
+        dividerColor: p.line,
+        labelStyle: body.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: p.primarySoft,
+        height: 68,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => body.copyWith(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.selected) ? p.primary : p.muted,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected) ? p.primary : p.muted,
+          ),
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: FlundsColors.surface,
-        selectedIconTheme: const IconThemeData(color: FlundsColors.primary),
-        unselectedIconTheme: const IconThemeData(color: FlundsColors.textMuted),
-        selectedLabelTextStyle: bodyFont.copyWith(color: FlundsColors.primary, fontSize: 12, fontWeight: FontWeight.w600),
-        unselectedLabelTextStyle: bodyFont.copyWith(color: FlundsColors.textMuted, fontSize: 12),
+        backgroundColor: p.surface,
+        indicatorColor: p.primarySoft,
+        selectedIconTheme: IconThemeData(color: p.primary),
+        unselectedIconTheme: IconThemeData(color: p.muted),
+        selectedLabelTextStyle: body.copyWith(color: p.primary, fontSize: 12, fontWeight: FontWeight.w700),
+        unselectedLabelTextStyle: body.copyWith(color: p.muted, fontSize: 12),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: p.line,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: p.primary,
+        linearTrackColor: p.line,
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: p.primary,
+        inactiveTrackColor: p.line,
+        thumbColor: p.primary,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? p.primary : p.muted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? p.primarySoft : p.line,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: p.text,
+        actionTextColor: p.primarySoft,
+        contentTextStyle: body.copyWith(color: p.bg, fontSize: 13.5),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

@@ -5,7 +5,6 @@ import '../models/debt_item.dart';
 import '../models/savings_goal.dart';
 import '../models/transaction_item.dart';
 
-
 class FirestoreRepository {
   FirestoreRepository(this.uid);
 

@@ -11,10 +11,6 @@ class Category {
   final IconData icon;
   final Color color;
 
-                                                                           
-                                                                         
-                                                                        
-                                     
   final int? monthlyBudget;
 
   const Category({

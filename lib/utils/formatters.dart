@@ -22,7 +22,7 @@ String formatRupiahCompact(int amount) {
   } else if (value >= 1000) {
     final thousands = value / 1000;
     final label = _trimZero(thousands);
-                                                                                
+
     result = label == '1000' ? 'Rp1jt' : 'Rp${label}rb';
   } else {
     result = 'Rp$value';
@@ -42,9 +42,6 @@ String formatDateFull(DateTime date) => _dateFull.format(date);
 
 String formatDateShort(DateTime date) => _dateShort.format(date);
 
-                                                                           
-                                                                            
-                                        
 String formatDateRelative(DateTime date) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
@@ -56,9 +53,6 @@ String formatDateRelative(DateTime date) {
   return 'Terlambat ${-diff} hari';
 }
 
-                                                                     
-                                                                           
-                                                                          
 String groupThousands(int value) {
   final digits = value.abs().toString();
   final buffer = StringBuffer();
@@ -69,14 +63,8 @@ String groupThousands(int value) {
   return value < 0 ? '-${buffer.toString()}' : buffer.toString();
 }
 
-                                                                           
-                                                                         
-                                                                          
-                                                                              
 class AmountInputFormatter extends TextInputFormatter {
-                                                                               
-                                                                             
-                         
+
   static const int maxDigits = 12;
 
   @override

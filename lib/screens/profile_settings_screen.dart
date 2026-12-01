@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,194 +5,46 @@ import '../data/app_data.dart';
 import '../data/auth_service.dart';
 import '../models/insight.dart';
 import '../theme/app_theme.dart';
-import '../utils/formatters.dart';
+import '../theme/theme_controller.dart';
+import '../utils/navigation.dart';
 import '../utils/summary_builder.dart';
+import '../widgets/nav_destinations.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/flunds_card.dart';
+import 'ai_assistant_screen.dart';
 import 'auth/register_screen.dart';
+import 'business_settings_screen.dart';
 import 'categories_list_screen.dart';
-import 'debts_screen.dart';
 import 'notifications_screen.dart';
 import 'savings_goals_screen.dart';
+import 'simulation_screen.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil & Pengaturan')),
-      body: ListenableBuilder(
-        listenable: Listenable.merge([appData, auth]),
-        builder: (context, _) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ProfileCard(),
-                    if (auth.isGuest) ...[
-                      const SizedBox(height: 12),
-                      const _GuestBanner(),
-                    ],
-                    const SizedBox(height: 20),
-                    Text(
-                      'Pengaturan kas & gaji pemilik',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    const _SettingsForm(),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Menu lainnya',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.category_outlined,
-                      title: 'Kelola Kategori & Anggaran',
-                      subtitle:
-                      '${appData.categories.length} kategori tersimpan',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const CategoriesListScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.handshake_outlined,
-                      title: 'Utang & Piutang',
-                      subtitle:
-                      '${appData.debts.where((d) => !d.isPaid).length} catatan belum lunas',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const DebtsScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.flag_outlined,
-                      title: 'Target Menabung',
-                      subtitle: '${appData.goals.length} target tersimpan',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SavingsGoalsScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.notifications_outlined,
-                      title: 'Pemberitahuan',
-                      subtitle:
-                      '${appData.insights.where((i) => i.level != InsightLevel.info).length} perlu perhatian',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const NotificationsScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Data & bagikan',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.ios_share_outlined,
-                      title: 'Bagikan Ringkasan Keuangan',
-                      subtitle:
-                      'Salin ringkasan kas untuk WhatsApp atau catatanmu',
-                      onTap: () => _shareSummary(context),
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.restart_alt_outlined,
-                      title: 'Reset Semua Data',
-                      subtitle: 'Hapus semua catatan dan mulai dari kosong',
-                      iconColor: FlundsColors.expense,
-                      onTap: () => _confirmReset(context),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Akun',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    _MenuTile(
-                      icon: Icons.logout,
-                      title: 'Keluar',
-                      subtitle: auth.isGuest
-                          ? 'Data mode tamu akan dihapus'
-                          : (auth.currentUser?.email ?? ''),
-                      iconColor: FlundsColors.expense,
-                      onTap: () => _confirmSignOut(context),
-                    ),
-                    const SizedBox(height: 24),
-                    _AboutPersonaCard(),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Text(
-                        'Flunds v1.0.0',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   Future<void> _shareSummary(BuildContext context) async {
-    await Clipboard.setData(
-      ClipboardData(text: buildCashflowSummary(appData)),
+    await Clipboard.setData(ClipboardData(text: buildCashflowSummary(appData)));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ringkasan kas disalin. Tempel ke WhatsApp atau catatanmu.')),
     );
-
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Ringkasan disalin — tinggal tempel ke WhatsApp atau catatanmu',
-          ),
-        ),
-      );
-    }
   }
 
   Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Reset semua data?',
-      message:
-          'Semua transaksi, utang/piutang, target menabung, dan kategori yang sudah kamu tambahkan akan dihapus. '
-          'Tindakan ini tidak bisa dibatalkan.',
-      confirmLabel: 'Reset',
+      title: 'Hapus semua data?',
+      message: 'Transaksi, utang dan piutang, target menabung, serta kategori tambahanmu akan dihapus. '
+          'Data tidak bisa dikembalikan.',
+      confirmLabel: 'Hapus semua',
     );
-
     if (!confirmed) return;
 
     auth.resetCurrentWorkspace();
-
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Data berhasil direset ke kondisi awal'),
-        ),
-      );
-    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Semua data dikembalikan ke kondisi awal')),
+    );
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -203,16 +54,160 @@ class ProfileSettingsScreen extends StatelessWidget {
       context,
       title: 'Keluar dari akun?',
       message: isGuest
-          ? 'Kamu sedang memakai mode tamu. Semua catatan akan hilang setelah keluar. '
-          'Daftar dulu kalau ingin menyimpannya.'
+          ? 'Kamu memakai mode tamu, jadi semua catatan akan hilang setelah keluar. '
+              'Daftar dulu kalau ingin menyimpannya.'
           : 'Kamu bisa masuk lagi kapan saja dengan email dan kata sandi.',
       confirmLabel: 'Keluar',
       isDestructive: isGuest,
     );
-
     if (!confirmed) return;
 
     await auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Akun')),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([appData, auth, themeController]),
+        builder: (context, _) {
+          final unpaid = appData.debts.where((d) => !d.isPaid).length;
+          final alerts = appData.insights.where((i) => i.level != InsightLevel.info).length;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ProfileCard(onTap: () => pushScreen(context, const BusinessSettingsScreen())),
+                    if (auth.isGuest) ...[
+                      const SizedBox(height: 12),
+                      const _GuestBanner(),
+                    ],
+                    const SizedBox(height: 24),
+                    _MenuGroup(
+                      title: 'Fitur',
+                      rows: [
+                        _MenuRow(
+                          icon: Icons.auto_awesome_outlined,
+                          title: 'Asisten AI',
+                          subtitle: 'Tanya soal kas, utang, dan target',
+                          onTap: () => pushScreen(context, const AiAssistantScreen()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.science_outlined,
+                          title: 'Simulasi pengeluaran',
+                          subtitle: 'Lihat dampaknya ke kas sebelum membeli',
+                          onTap: () => pushScreen(context, const SimulationScreen()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.flag_outlined,
+                          title: 'Target menabung',
+                          subtitle: '${appData.goals.length} target',
+                          onTap: () => pushScreen(context, const SavingsGoalsScreen()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.category_outlined,
+                          title: 'Kategori dan anggaran',
+                          subtitle: '${appData.categories.length} kategori',
+                          onTap: () => pushScreen(context, const CategoriesListScreen()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.notifications_outlined,
+                          title: 'Pemberitahuan',
+                          subtitle: alerts == 0 ? 'Tidak ada yang perlu dicek' : '$alerts perlu dicek',
+                          onTap: () => pushScreen(context, const NotificationsScreen()),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    _MenuGroup(
+                      title: 'Usaha',
+                      rows: [
+                        _MenuRow(
+                          icon: Icons.storefront_outlined,
+                          title: 'Pengaturan usaha',
+                          subtitle: 'Nama, modal awal, batas aman, gaji pemilik, pajak',
+                          onTap: () => pushScreen(context, const BusinessSettingsScreen()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.handshake_outlined,
+                          title: 'Utang dan piutang',
+                          subtitle: '$unpaid catatan belum lunas',
+                          onTap: () => goToTab(context, tabDebts),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text('Tampilan', style: text.titleSmall?.copyWith(color: pal.muted)),
+                    ),
+                    SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: ThemeMode.light, label: Text('Terang'), icon: Icon(Icons.light_mode_outlined, size: 18)),
+                        ButtonSegment(value: ThemeMode.dark, label: Text('Gelap'), icon: Icon(Icons.dark_mode_outlined, size: 18)),
+                        ButtonSegment(value: ThemeMode.system, label: Text('Otomatis'), icon: Icon(Icons.brightness_auto_outlined, size: 18)),
+                      ],
+                      selected: {themeController.mode},
+                      onSelectionChanged: (s) => themeController.setMode(s.first),
+                    ),
+                    const SizedBox(height: 20),
+                    _MenuGroup(
+                      title: 'Data',
+                      rows: [
+                        _MenuRow(
+                          icon: Icons.ios_share_outlined,
+                          title: 'Salin ringkasan kas',
+                          subtitle: 'Untuk dikirim lewat WhatsApp atau disimpan',
+                          onTap: () => _shareSummary(context),
+                        ),
+                        _MenuRow(
+                          icon: Icons.restart_alt_outlined,
+                          title: 'Hapus semua data',
+                          subtitle: 'Mulai lagi dari catatan kosong',
+                          danger: true,
+                          onTap: () => _confirmReset(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    _MenuGroup(
+                      title: 'Akun',
+                      rows: [
+                        _MenuRow(
+                          icon: Icons.logout,
+                          title: 'Keluar',
+                          subtitle: auth.isGuest ? 'Catatan mode tamu akan hilang' : (auth.currentUser?.email ?? ''),
+                          danger: true,
+                          onTap: () => _confirmSignOut(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    Center(
+                      child: Text(
+                        'Flunds 1.0.0\nCatatan kas untuk usaha rumahan',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 
@@ -221,34 +216,25 @@ class _GuestBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FlundsColors.warningSoft,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    final pal = context.pal;
+
+    return FlundsCard(
+      color: pal.warningSoft,
+      borderColor: Colors.transparent,
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
       child: Row(
         children: [
-          const Icon(
-            Icons.info_outline,
-            color: FlundsColors.warning,
-            size: 20,
-          ),
+          Icon(Icons.info_outline, color: pal.warning, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Kamu masuk sebagai tamu. Daftar agar catatanmu tidak hilang.',
+              'Kamu memakai mode tamu. Daftar agar catatanmu tidak hilang.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-          const SizedBox(width: 8),
           TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const RegisterScreen(),
-              ),
-            ),
+            onPressed: () => pushScreen(context, const RegisterScreen()),
             child: const Text('Daftar'),
           ),
         ],
@@ -258,503 +244,155 @@ class _GuestBanner extends StatelessWidget {
 }
 
 class _ProfileCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ProfileCard({required this.onTap});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            FlundsColors.primary,
-            FlundsColors.primaryDark,
-          ],
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+    final user = auth.currentUser;
+    final accountLabel = user?.kind == AccountKind.guest ? 'Mode tamu' : (user?.email ?? '');
+
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [pal.heroStart, pal.heroEnd]),
+          borderRadius: BorderRadius.circular(22),
         ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: Colors.white24,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              appData.ownerName.isEmpty
-                  ? '?'
-                  : appData.ownerName[0].toUpperCase(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
               children: [
-                Text(
-                  appData.ownerName,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  appData.businessName,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
+                  alignment: Alignment.center,
+                  child: Text(
+                    appData.ownerName.isEmpty ? '?' : appData.ownerName[0].toUpperCase(),
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                   ),
                 ),
-                Text(
-                  appData.businessType,
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(appData.ownerName, style: text.titleLarge?.copyWith(color: Colors.white)),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${appData.businessName}, ${appData.businessType}',
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                      if (accountLabel.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
+                          child: Text(
+                            accountLabel,
+                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                _AccountChip(),
+                const Icon(Icons.edit_outlined, color: Colors.white70, size: 20),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AccountChip extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final user = auth.currentUser;
-
-    final label = switch (user?.kind) {
-      AccountKind.guest => 'Mode tamu',
-      _ => user?.email ?? '',
-    };
-
-    if (label.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white24,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
 }
 
-class _SettingsForm extends StatefulWidget {
-  const _SettingsForm();
+class _MenuGroup extends StatelessWidget {
+  final String title;
+  final List<_MenuRow> rows;
 
-  @override
-  State<_SettingsForm> createState() => _SettingsFormState();
-}
-
-class _SettingsFormState extends State<_SettingsForm> {
-  final _formKey = GlobalKey<FormState>();
-
-  late final TextEditingController _nameController;
-  late final TextEditingController _businessController;
-  late final TextEditingController _businessTypeController;
-  late final TextEditingController _thresholdController;
-  late final TextEditingController _startingBalanceController;
-
-  late double _percentage;
-  late bool _taxEstimateEnabled;
-
-  bool _isSaving = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _nameController =
-        TextEditingController(text: appData.ownerName);
-    _businessController =
-        TextEditingController(text: appData.businessName);
-    _businessTypeController =
-        TextEditingController(text: appData.businessType);
-    _thresholdController = TextEditingController(
-      text: appData.runwayThresholdDays.toString(),
-    );
-    _startingBalanceController = TextEditingController(
-      text: groupThousands(appData.startingBalance),
-    );
-
-    _percentage = appData.ownerCutPercentage;
-    _taxEstimateEnabled = appData.taxEstimateEnabled;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _businessController.dispose();
-    _businessTypeController.dispose();
-    _thresholdController.dispose();
-    _startingBalanceController.dispose();
-
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_isSaving) return;
-
-    if (!_formKey.currentState!.validate()) return;
-
-    final startingBalance = int.tryParse(
-      _startingBalanceController.text.replaceAll(
-        RegExp(r'[^0-9]'),
-        '',
-      ),
-    ) ??
-        0;
-
-    final name = _nameController.text.trim();
-    final businessName = _businessController.text.trim();
-    final businessType = _businessTypeController.text.trim();
-    final runwayThresholdDays =
-    int.parse(_thresholdController.text);
-
-    setState(() {
-      _isSaving = true;
-    });
-
-    try {
-      await auth.updateProfile(
-        name: name,
-        businessName: businessName,
-        businessType: businessType,
-        startingBalance: startingBalance,
-        runwayThresholdDays: runwayThresholdDays,
-        ownerCutPercentage: _percentage,
-        taxEstimateEnabled: _taxEstimateEnabled,
-      );
-
-      appData.updateProfile(
-        ownerName: name,
-        businessName: businessName,
-        businessType: businessType,
-        runwayThresholdDays: runwayThresholdDays,
-        ownerCutPercentage: _percentage,
-        startingBalance: startingBalance,
-        taxEstimateEnabled: _taxEstimateEnabled,
-      );
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Profil berhasil disimpan ke Firebase'),
-        ),
-      );
-
-      FocusScope.of(context).unfocus();
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal menyimpan profil: $e'),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
-      }
-    }
-  }
+  const _MenuGroup({required this.title, required this.rows});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: FlundsColors.surfaceLine,
+    final pal = context.pal;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: pal.muted)),
         ),
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Nama pemilik',
-              ),
-              validator: (v) =>
-              (v == null || v.trim().isEmpty)
-                  ? 'Nama wajib diisi'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _businessController,
-              decoration: const InputDecoration(
-                labelText: 'Nama usaha',
-              ),
-              validator: (v) =>
-              (v == null || v.trim().isEmpty)
-                  ? 'Nama usaha wajib diisi'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _businessTypeController,
-              decoration: const InputDecoration(
-                labelText: 'Jenis usaha',
-              ),
-              validator: (v) =>
-              (v == null || v.trim().isEmpty)
-                  ? 'Jenis usaha wajib diisi'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _startingBalanceController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [AmountInputFormatter()],
-              decoration: const InputDecoration(
-                labelText: 'Modal / saldo kas awal',
-                prefixText: 'Rp ',
-              ),
-              validator: (v) {
-                final n = int.tryParse(
-                  (v ?? '').replaceAll(
-                    RegExp(r'[^0-9]'),
-                    '',
-                  ),
-                );
-
-                if (n == null || n < 0) {
-                  return 'Masukkan jumlah yang valid';
-                }
-
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _thresholdController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText:
-                'Batas aman "kas bisa bertahan" (hari)',
-              ),
-              validator: (v) {
-                final n = int.tryParse(v ?? '');
-
-                if (n == null || n <= 0) {
-                  return 'Masukkan jumlah hari yang valid';
-                }
-
-                return null;
-              },
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Persentase owner\'s cut aman: ${(_percentage * 100).round()}%',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            Slider(
-              value: _percentage,
-              min: 0.05,
-              max: 0.4,
-              divisions: 7,
-              activeColor: FlundsColors.primary,
-              label: '${(_percentage * 100).round()}%',
-              onChanged: (v) {
-                setState(() {
-                  _percentage = v;
-                });
-              },
-            ),
-            const SizedBox(height: 4),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _taxEstimateEnabled,
-              onChanged: (v) {
-                setState(() {
-                  _taxEstimateEnabled = v;
-                });
-              },
-              title: const Text(
-                'Estimasi Pajak UMKM (PPh Final 0,5%)',
-              ),
-              subtitle: const Text(
-                'Tampilkan perkiraan pajak di halaman Analisis',
-              ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton(
-                onPressed: _isSaving ? null : _save,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(140, 46),
-                ),
-                child: _isSaving
-                    ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
-                )
-                    : const Text('Simpan'),
-              ),
-            ),
-          ],
+        FlundsCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0) Divider(height: 1, indent: 62, color: pal.line),
+                rows[i],
+              ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _MenuTile extends StatelessWidget {
+class _MenuRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final Color? iconColor;
+  final bool danger;
 
-  const _MenuTile({
+  const _MenuRow({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.iconColor,
+    this.danger = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = iconColor ?? FlundsColors.primary;
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+    final color = danger ? pal.expense : pal.primary;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: FlundsColors.surfaceLine,
-          ),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: color,
-                size: 19,
-              ),
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(11)),
+              child: Icon(icon, color: color, size: 19),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text(title, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                  if (subtitle.isNotEmpty) Text(subtitle, style: text.bodySmall),
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              color: FlundsColors.textMuted,
-            ),
+            Icon(Icons.chevron_right, color: pal.muted),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AboutPersonaCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FlundsColors.accentSoft,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(
-                Icons.badge_outlined,
-                color: FlundsColors.accent,
-                size: 18,
-              ),
-              SizedBox(width: 8),
-              Text(
-                'Tentang persona Flunds',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: FlundsColors.accent,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Flunds dirancang untuk pemilik UMKM rumahan seperti ${appData.ownerName} yang menjalankan '
-                '${appData.businessType.toLowerCase()}. Tujuannya sederhana: memisahkan uang bisnis dari uang '
-                'pribadi, memantau berapa lama kas usaha masih bisa bertahan, dan memberi tahu kapan aman '
-                'menarik "gaji" sebagai pemilik tanpa mengganggu operasional — ditambah pencatatan utang '
-                'piutang, anggaran per kategori, dan target menabung supaya semua kebutuhan usaha kecil '
-                'ada di satu tempat.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
       ),
     );
   }

@@ -19,10 +19,10 @@ class AiAssistantScreen extends StatefulWidget {
 
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
   static const _suggestions = [
-    'Bagaimana kondisi kas saya bulan ini?',
-    'Pengeluaran mana yang paling boros?',
-    'Apakah aman menarik Owner\'s Cut sekarang?',
-    'Bagaimana cara mempercepat target menabung?',
+    'Bagaimana kas saya bulan ini?',
+    'Pengeluaran apa yang paling besar?',
+    'Amankah ambil gaji pemilik sekarang?',
+    'Bagaimana mempercepat target menabung?',
   ];
 
   // Hanya sebagian riwayat yang dikirim ke AI agar hemat token.
@@ -98,7 +98,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (partial != null && partial.trim().isNotEmpty) {
         _messages.add(AiMessage(fromUser: false, text: partial));
       } else {
-        _error = 'Dihentikan. Ketuk "Coba lagi" untuk mengirim ulang.';
+        _error = 'Dihentikan. Tekan Coba lagi untuk kirim ulang.';
       }
       _streaming = null;
       _loading = false;
@@ -113,8 +113,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       _messages.add(
         AiMessage(
           fromUser: false,
-          text: '${LocalAdvisor.offlineLabel} (dihitung dari datamu, '
-              'bukan dari AI online):\n$reply',
+          text: '${LocalAdvisor.offlineLabel}, dihitung dari datamu sendiri:\n$reply',
         ),
       );
       _error = null;
@@ -166,7 +165,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     } catch (_) {
       if (!mounted || myRun != _runId) return;
       setState(() {
-        _error = 'Terjadi kendala saat menghubungi AI. Silakan coba lagi.';
+        _error = 'Terjadi kendala saat menghubungi AI. Coba lagi sebentar.';
         _streaming = null;
       });
     } finally {
@@ -185,7 +184,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         actions: [
           if (_messages.isNotEmpty)
             IconButton(
-              tooltip: 'Mulai percakapan baru',
+              tooltip: 'Percakapan baru',
               icon: const Icon(Icons.refresh),
               onPressed: () {
                 _runId++; // batalkan permintaan yang sedang berjalan
@@ -251,6 +250,9 @@ class _Welcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -262,26 +264,15 @@ class _Welcome extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(
-                  color: FlundsColors.primarySoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.auto_awesome,
-                  color: FlundsColors.primary,
-                  size: 26,
-                ),
+                decoration: BoxDecoration(color: pal.primarySoft, shape: BoxShape.circle),
+                child: Icon(Icons.auto_awesome, color: pal.primary, size: 26),
               ),
               const SizedBox(height: 14),
-              Text(
-                'Tanya apa saja soal kasmu',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
+              Text('Tanya soal kas usahamu', style: text.titleLarge, textAlign: TextAlign.center),
               const SizedBox(height: 6),
               Text(
-                'Jawaban dihitung dari transaksi, utang, dan target menabung yang ada di Flunds.',
-                style: Theme.of(context).textTheme.bodySmall,
+                'Jawabannya dihitung dari transaksi, utang, dan target yang kamu catat di Flunds.',
+                style: text.bodySmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -293,8 +284,6 @@ class _Welcome extends StatelessWidget {
                   for (final s in suggestions)
                     ActionChip(
                       label: Text(s, style: const TextStyle(fontSize: 12.5)),
-                      backgroundColor: FlundsColors.surface,
-                      side: const BorderSide(color: FlundsColors.surfaceLine),
                       onPressed: () => onPick(s),
                     ),
                 ],
@@ -314,34 +303,29 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
     final isUser = message.fromUser;
+    final maxWidth = (MediaQuery.sizeOf(context).width * 0.82).clamp(0.0, 560.0).toDouble();
+
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.82 > 560
-              ? 560
-              : MediaQuery.sizeOf(context).width * 0.82,
-        ),
+        constraints: BoxConstraints(maxWidth: maxWidth),
         decoration: BoxDecoration(
-          color: isUser ? FlundsColors.primary : FlundsColors.surface,
+          color: isUser ? pal.primary : pal.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isUser ? 16 : 4),
             bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
-          border: isUser ? null : Border.all(color: FlundsColors.surfaceLine),
+          border: isUser ? null : Border.all(color: pal.line),
         ),
         child: SelectableText(
           message.text,
-          style: TextStyle(
-            fontSize: 14,
-            height: 1.45,
-            color: isUser ? Colors.white : FlundsColors.textPrimary,
-          ),
+          style: TextStyle(fontSize: 14, height: 1.45, color: isUser ? pal.onPrimary : pal.text),
         ),
       ),
     );
@@ -353,24 +337,22 @@ class _TypingBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: FlundsColors.surface,
+          color: pal.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FlundsColors.surfaceLine),
+          border: Border.all(color: pal.line),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 10),
             _TypingLabel(),
           ],
@@ -388,8 +370,8 @@ class _TypingLabel extends StatelessWidget {
     return ValueListenableBuilder<String?>(
       valueListenable: AiService.instance.status,
       builder: (_, value, _) => Text(
-        value ?? 'Sedang menganalisis…',
-        style: const TextStyle(fontSize: 12.5, color: FlundsColors.textMuted),
+        value ?? 'Menganalisis',
+        style: TextStyle(fontSize: 12.5, color: context.pal.muted),
       ),
     );
   }
@@ -410,56 +392,55 @@ class _InputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 6),
-      decoration: const BoxDecoration(
-        color: FlundsColors.surface,
-        border: Border(top: BorderSide(color: FlundsColors.surfaceLine)),
+      decoration: BoxDecoration(
+        color: pal.surface,
+        border: Border(top: BorderSide(color: pal.line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              enabled: enabled,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: 500,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              decoration: const InputDecoration(
-                hintText: 'Tanyakan soal keuangan usahamu…',
-                counterText: '',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  enabled: enabled,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 500,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => onSend(),
+                  decoration: const InputDecoration(
+                    hintText: 'Tulis pertanyaan',
+                    counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                  ),
+                ),
               ),
-            ),
+              IconButton.filled(
+                tooltip: enabled ? 'Kirim' : 'Hentikan',
+                onPressed: enabled ? onSend : onStop,
+                style: IconButton.styleFrom(
+                  backgroundColor: pal.accent,
+                  foregroundColor: pal.onAccent,
+                ),
+                icon: Icon(enabled ? Icons.arrow_upward_rounded : Icons.stop_rounded),
+              ),
+            ],
           ),
-          IconButton.filled(
-            tooltip: enabled ? 'Kirim' : 'Hentikan',
-            onPressed: enabled ? onSend : onStop,
-            style: IconButton.styleFrom(
-              backgroundColor: FlundsColors.accent,
-              foregroundColor: Colors.white,
-            ),
-            icon: Icon(
-              enabled ? Icons.arrow_upward_rounded : Icons.stop_rounded,
-            ),
-          ),
-        ],
-      ),
-          const Padding(
-            padding: EdgeInsets.only(top: 2, right: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 2, right: 8),
             child: Text(
-              'Jawaban AI bisa keliru dan bukan nasihat keuangan, pajak, '
-              'atau hukum resmi.',
+              'Jawaban AI bisa keliru. Bukan nasihat keuangan, pajak, atau hukum.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10.5, color: FlundsColors.textMuted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10.5),
             ),
           ),
         ],
@@ -467,7 +448,6 @@ class _InputBar extends StatelessWidget {
     );
   }
 }
-
 
 class _ErrorBubble extends StatelessWidget {
   final String message;
@@ -482,6 +462,8 @@ class _ErrorBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -489,36 +471,29 @@ class _ErrorBubble extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
         constraints: const BoxConstraints(maxWidth: 560),
         decoration: BoxDecoration(
-          color: FlundsColors.surface,
+          color: pal.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FlundsColors.expense.withValues(alpha: 0.4)),
+          border: Border.all(color: pal.expense.withValues(alpha: 0.5)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              message,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.45,
-                color: FlundsColors.expense,
-              ),
-            ),
+            Text(message, style: TextStyle(fontSize: 13.5, height: 1.45, color: pal.expense)),
             Wrap(
               spacing: 4,
               children: [
                 TextButton.icon(
                   onPressed: onRetry,
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 36)),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Coba lagi'),
                 ),
                 TextButton.icon(
                   onPressed: onOffline,
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 36)),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
                   icon: const Icon(Icons.insights_outlined, size: 16),
-                  label: const Text('Jawab dari data'),
+                  label: const Text('Jawab dari datamu'),
                 ),
               ],
             ),

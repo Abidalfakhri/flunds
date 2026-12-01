@@ -10,19 +10,19 @@ Future<bool> showConfirmDialog(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    builder: (dialogContext) => AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => Navigator.pop(dialogContext, false),
+          style: TextButton.styleFrom(foregroundColor: dialogContext.pal.muted),
           child: const Text('Batal'),
         ),
         TextButton(
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => Navigator.pop(dialogContext, true),
           style: TextButton.styleFrom(
-            foregroundColor: isDestructive ? FlundsColors.expense : FlundsColors.primary,
+            foregroundColor: isDestructive ? dialogContext.pal.expense : dialogContext.pal.primary,
           ),
           child: Text(confirmLabel),
         ),

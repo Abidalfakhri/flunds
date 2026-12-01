@@ -6,9 +6,9 @@ import '../ai/local_advisor.dart';
 import '../data/app_data.dart';
 import '../screens/ai_assistant_screen.dart';
 import '../theme/app_theme.dart';
+import '../utils/navigation.dart';
+import 'flunds_card.dart';
 
-/// Kartu di dashboard: analisis singkat kondisi kas oleh AI + pintu masuk
-/// ke asisten chat.
 class AiInsightCard extends StatefulWidget {
   const AiInsightCard({super.key});
 
@@ -17,15 +17,14 @@ class AiInsightCard extends StatefulWidget {
 }
 
 class _AiInsightCardState extends State<AiInsightCard> {
-  // Hasil AI online disimpan sebentar supaya berpindah tab tidak memanggil
-  // AI lagi (hemat kuota dan waktu).
+  // Hasil disimpan sebentar agar pindah tab tidak memanggil AI lagi.
   static String? _cachedText;
   static String? _cachedSig;
   static DateTime? _cachedAt;
   static const _cacheTtl = Duration(minutes: 30);
 
   String? _result;
-  String? _note; // alasan memakai mode offline
+  String? _note;
   bool _loading = false;
   int _runId = 0;
 
@@ -47,7 +46,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
 
   @override
   void dispose() {
-    _runId++; // hentikan stream yang masih berjalan
+    _runId++;
     super.dispose();
   }
 
@@ -63,12 +62,10 @@ class _AiInsightCardState extends State<AiInsightCard> {
 
     try {
       final stream = AiService.instance.askStream(
-        systemInstruction:
-            '$kAssistantSystemPrompt\n\n${buildFinancialContext(appData)}',
-        prompt:
-            'Buat analisis singkat kondisi kas usaha ini bulan ini. Format: '
-            '1 kalimat kesimpulan, lalu tepat 3 saran konkret berawalan "- ". '
-            'Maksimal 90 kata.',
+        systemInstruction: '$kAssistantSystemPrompt\n\n${buildFinancialContext(appData)}',
+        prompt: 'Buat analisis singkat kondisi kas usaha ini bulan ini. Format: '
+            '1 kalimat kesimpulan, lalu tepat 3 saran konkret bernomor 1. 2. 3. '
+            'Maksimal 90 kata. Jangan pakai tanda kutip dua atau tanda strip.',
       );
 
       var last = '';
@@ -83,16 +80,12 @@ class _AiInsightCardState extends State<AiInsightCard> {
     } on AiException catch (e) {
       _useOffline(myRun, e.message);
     } catch (_) {
-      _useOffline(
-        myRun,
-        'Terjadi kendala saat menghubungi AI. Silakan coba lagi.',
-      );
+      _useOffline(myRun, 'Terjadi kendala saat menghubungi AI. Coba lagi sebentar.');
     } finally {
       if (mounted && myRun == _runId) setState(() => _loading = false);
     }
   }
 
-  /// AI online gagal: tampilkan analisis offline dari data perangkat.
   void _useOffline(int myRun, String reason) {
     if (!mounted || myRun != _runId) return;
     setState(() {
@@ -101,91 +94,53 @@ class _AiInsightCardState extends State<AiInsightCard> {
     });
   }
 
-  void _openChat([String? question]) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AiAssistantScreen(initialQuestion: question),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FlundsColors.primarySoft,
-        borderRadius: BorderRadius.circular(18),
-      ),
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
+    return FlundsCard(
+      color: pal.primarySoft,
+      borderColor: Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.auto_awesome,
-                size: 18,
-                color: FlundsColors.primary,
-              ),
+              Icon(Icons.auto_awesome, size: 18, color: pal.primary),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Analisis AI',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              Expanded(child: Text('Analisis kas dari AI', style: text.titleMedium)),
               if (_result != null && !_loading)
                 IconButton(
                   tooltip: _note != null ? 'Coba AI lagi' : 'Perbarui analisis',
                   visualDensity: VisualDensity.compact,
                   onPressed: _generate,
-                  icon: const Icon(Icons.refresh, size: 18),
+                  icon: const Icon(Icons.refresh, size: 20),
                 ),
             ],
           ),
           const SizedBox(height: 8),
           if (_loading && _result == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  SizedBox(width: 10),
-                  _StatusText('Sedang menganalisis kasmu…'),
-                ],
-              ),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                _StatusText('Menganalisis kas', style: text.bodyMedium),
+              ],
             )
           else if (_result != null)
-            Text(
-              _result!,
-              style: const TextStyle(fontSize: 13.5, height: 1.45),
-            )
+            Text(_result!, style: text.bodyMedium?.copyWith(height: 1.5))
           else
-            Text(
-              'Dapatkan kesimpulan dan saran singkat dari kondisi kas bulan ini.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text('Ringkasan kondisi kas bulan ini beserta tiga saran.', style: text.bodySmall),
           if (_note != null && !_loading) ...[
             const SizedBox(height: 8),
-            Text(
-              '${LocalAdvisor.offlineLabel}: AI online belum bisa dipakai '
-              '($_note) Ini ringkasan dari datamu sendiri.',
-              style: const TextStyle(
-                fontSize: 11.5,
-                height: 1.4,
-                color: FlundsColors.textMuted,
-              ),
-            ),
+            Text('${LocalAdvisor.offlineLabel}: $_note', style: text.bodySmall),
           ],
           const SizedBox(height: 12),
-          // Tema app membuat tombol selebar penuh (Size.fromHeight), jadi
-          // lebar minimumnya di-nol-kan agar aman ditaruh berdampingan.
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -193,19 +148,18 @@ class _AiInsightCardState extends State<AiInsightCard> {
               if (_result == null && !_loading)
                 ElevatedButton.icon(
                   onPressed: _generate,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                  ),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
                   icon: const Icon(Icons.auto_awesome, size: 16),
                   label: const Text('Buat analisis'),
                 ),
               OutlinedButton.icon(
-                onPressed: _openChat,
+                onPressed: () => pushScreen(context, const AiAssistantScreen()),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 44),
+                  backgroundColor: pal.surface,
                 ),
                 icon: const Icon(Icons.chat_bubble_outline, size: 16),
-                label: const Text('Tanya asisten'),
+                label: const Text('Tanya AI'),
               ),
             ],
           ),
@@ -215,18 +169,18 @@ class _AiInsightCardState extends State<AiInsightCard> {
   }
 }
 
-
-/// Teks yang mengikuti status AiService (mis. "Mencoba Gemini 3.8 Flash…").
+/// Teks yang mengikuti status AiService, mis. model yang sedang dicoba.
 class _StatusText extends StatelessWidget {
   final String fallback;
+  final TextStyle? style;
 
-  const _StatusText(this.fallback);
+  const _StatusText(this.fallback, {this.style});
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String?>(
       valueListenable: AiService.instance.status,
-      builder: (_, value, _) => Text(value ?? fallback),
+      builder: (_, value, _) => Text(value ?? fallback, style: style),
     );
   }
 }

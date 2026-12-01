@@ -13,10 +13,6 @@ class LocalAdvisor {
   /// Awalan yang menandai jawaban berasal dari mode offline.
   static const String offlineLabel = 'Mode offline';
 
-  // ============================================================
-  // ANALISIS SINGKAT (kartu dashboard)
-  // ============================================================
-
   static String insight(AppData d) {
     final b = StringBuffer();
 
@@ -26,8 +22,9 @@ class LocalAdvisor {
       '${d.runwayDays} hari (batas aman ${d.runwayThresholdDays} hari).',
     );
 
-    for (final tip in _tips(d).take(3)) {
-      b.writeln('- $tip');
+    final tips = _tips(d).take(3).toList();
+    for (var i = 0; i < tips.length; i++) {
+      b.writeln('${i + 1}. ${tips[i]}');
     }
 
     return b.toString().trim();
@@ -48,7 +45,7 @@ class LocalAdvisor {
     if (overdue.isNotEmpty) {
       final total = overdue.fold<int>(0, (sum, x) => sum + x.amount);
       tips.add(
-        '${overdue.length} utang/piutang lewat jatuh tempo '
+        '${overdue.length} catatan lewat jatuh tempo '
         '(total ${formatRupiah(total)}). Segera tagih atau bayar.',
       );
     }
@@ -67,7 +64,7 @@ class LocalAdvisor {
       final usage = d.budgetUsage(c.id);
       if (usage != null && usage >= 1.0) {
         tips.add(
-          'Anggaran "${c.name}" sudah terpakai ${(usage * 100).round()}%. '
+          'Anggaran ${c.name} sudah terpakai ${(usage * 100).round()}%. '
           'Kurangi pengeluaran di kategori ini.',
         );
         break;
@@ -86,14 +83,14 @@ class LocalAdvisor {
       );
     }
 
-    // 4. Owner's Cut.
+    // 4. Gaji pemilik.
     if (d.ownerCutSafeAmount > 0) {
       tips.add(
-        "Owner's Cut yang aman ditarik saat ini: "
+        'Gaji pemilik yang aman diambil saat ini: '
         '${formatRupiah(d.ownerCutSafeAmount)}.',
       );
     } else if (d.runwayDays < d.runwayThresholdDays) {
-      tips.add("Tunda penarikan Owner's Cut sampai kas melewati batas aman.");
+      tips.add('Tunda ambil gaji pemilik sampai kas melewati batas aman.');
     }
 
     // 5. Target menabung terdekat.
@@ -102,7 +99,7 @@ class LocalAdvisor {
     if (open.isNotEmpty) {
       final g = open.first;
       tips.add(
-        'Target "${g.name}" masih kurang ${formatRupiah(g.remaining)}, '
+        'Target ${g.name} masih kurang ${formatRupiah(g.remaining)}, '
         'tenggat ${g.daysLeft} hari lagi.',
       );
     }
@@ -114,10 +111,6 @@ class LocalAdvisor {
     }
     return tips;
   }
-
-  // ============================================================
-  // JAWABAN CHAT OFFLINE
-  // ============================================================
 
   static String answer(AppData d, String question) {
     final q = question.toLowerCase();
@@ -141,16 +134,16 @@ class LocalAdvisor {
 
   static String _ownerCut(AppData d) {
     if (d.ownerCutSafeAmount > 0) {
-      return "Owner's Cut yang aman ditarik sekarang sekitar "
+      return 'Gaji pemilik yang aman diambil sekarang sekitar '
           '${formatRupiah(d.ownerCutSafeAmount)}. Angka ini sudah '
           'menyisakan kas untuk ${d.runwayThresholdDays} hari operasional '
           '(rata-rata pengeluaran harian '
           '${formatRupiah(d.averageDailyBurn.round())}).';
     }
-    return "Saat ini belum ada Owner's Cut yang aman ditarik. Saldo "
+    return 'Saat ini belum ada gaji pemilik yang aman diambil. Saldo '
         '${formatRupiah(d.currentBalance)} belum melebihi cadangan '
         '${d.runwayThresholdDays} hari operasional. Tunggu kas bertambah '
-        'sebelum menarik.';
+        'sebelum mengambil.';
   }
 
   static String _debts(AppData d) {
@@ -167,7 +160,7 @@ class LocalAdvisor {
       for (final x in overdue.take(5)) {
         final kind = x.isReceivable ? 'Piutang dari' : 'Utang ke';
         b.writeln(
-          '- $kind ${x.partyName}: ${formatRupiah(x.amount)} '
+          '• $kind ${x.partyName}: ${formatRupiah(x.amount)} '
           '(${formatDateRelative(x.dueDate)})',
         );
       }
@@ -187,7 +180,7 @@ class LocalAdvisor {
     for (final g in open.take(5)) {
       final pct = (g.progress * 100).round();
       b.writeln(
-        '- ${g.name}: $pct% (kurang ${formatRupiah(g.remaining)}, '
+        '• ${g.name}: $pct% (kurang ${formatRupiah(g.remaining)}, '
         '${g.daysLeft} hari lagi)',
       );
     }
@@ -204,7 +197,7 @@ class LocalAdvisor {
     );
     for (final e in top.take(3)) {
       final pct = total > 0 ? (e.value * 100 / total).round() : 0;
-      b.writeln('- ${e.key.name}: ${formatRupiah(e.value)} ($pct%)');
+      b.writeln('• ${e.key.name}: ${formatRupiah(e.value)} ($pct%)');
     }
     return b.toString().trim();
   }

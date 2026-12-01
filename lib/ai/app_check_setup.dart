@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
-
 const String _debugToken = String.fromEnvironment(
   'APPCHECK_DEBUG_TOKEN',
   defaultValue: 'f18287f2-a0bd-476e-9770-8dcabe3aaec4',
 );
 
 const String _recaptchaSiteKey = String.fromEnvironment('RECAPTCHA_SITE_KEY');
-
 
 Future<void> initAppCheck() async {
   final useDebug = _debugToken.isNotEmpty;
@@ -32,7 +30,6 @@ Future<void> initAppCheck() async {
         )
         .timeout(const Duration(seconds: 8));
     debugPrint('[AppCheck] aktif (${useDebug ? "debug token tetap" : "provider asli"}).');
-
 
     unawaited(
       FirebaseAppCheck.instance

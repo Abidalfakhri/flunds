@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'flunds_card.dart';
 
 class ScenarioCard extends StatelessWidget {
   final String label;
@@ -10,50 +11,51 @@ class ScenarioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
     final delta = runwayAfter - runwayBefore;
-    final deltaColor = delta < 0 ? FlundsColors.expense : FlundsColors.income;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Sebelum', style: Theme.of(context).textTheme.bodySmall),
-                    Text('$runwayBefore hari', style: Theme.of(context).textTheme.titleMedium),
-                  ],
+    final deltaColor = delta < 0 ? pal.expense : pal.income;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FlundsCard(
+        radius: 16,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Sebelum', style: text.bodySmall),
+                      Text('$runwayBefore hari', style: text.titleMedium),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.arrow_forward, size: 16, color: FlundsColors.textMuted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Sesudah', style: Theme.of(context).textTheme.bodySmall),
-                    Text('$runwayAfter hari', style: Theme.of(context).textTheme.titleMedium),
-                  ],
+                Icon(Icons.arrow_forward, size: 16, color: pal.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Sesudah', style: text.bodySmall),
+                      Text('$runwayAfter hari', style: text.titleMedium),
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                '${delta > 0 ? '+' : ''}$delta hari',
-                style: TextStyle(color: deltaColor, fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ],
+                Text(
+                  '${delta > 0 ? '+' : ''}$delta hari',
+                  style: TextStyle(color: deltaColor, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

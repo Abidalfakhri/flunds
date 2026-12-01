@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+import 'flunds_card.dart';
 
 class StatCard extends StatelessWidget {
   final String label;
@@ -17,35 +17,29 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-      decoration: BoxDecoration(
-        color: FlundsColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
+    final text = Theme.of(context).textTheme;
+
+    return FlundsCard(
+      radius: 16,
+      padding: const EdgeInsets.all(14),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: FlundsColors.textMuted),
-            const SizedBox(height: 6),
-          ],
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: text.bodySmall?.color),
+                const SizedBox(width: 6),
+              ],
+              Expanded(child: Text(label, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           FittedBox(
-            child: Text(
-              value,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: valueColor ?? FlundsColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: text.titleLarge?.copyWith(color: valueColor)),
           ),
         ],
       ),

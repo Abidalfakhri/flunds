@@ -5,25 +5,22 @@ import '../models/transaction_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
-                                                                         
-                                                                            
-                                            
 class ReceiptScreen extends StatelessWidget {
   final TransactionItem transaction;
   const ReceiptScreen({super.key, required this.transaction});
 
   String get _receiptText {
     final buffer = StringBuffer();
-    buffer.writeln('NOTA — ${appData.businessName}');
-    buffer.writeln('-------------------------------');
+    buffer.writeln('NOTA ${appData.businessName}');
+    buffer.writeln('');
     buffer.writeln(transaction.title);
     buffer.writeln('Tanggal : ${formatDateFull(transaction.date)}');
     buffer.writeln('Jumlah  : ${formatRupiah(transaction.amount)}');
     if (transaction.note.trim().isNotEmpty) {
       buffer.writeln('Catatan : ${transaction.note.trim()}');
     }
-    buffer.writeln('-------------------------------');
-    buffer.writeln('Terima kasih telah bertransaksi dengan ${appData.businessName}.');
+    buffer.writeln('');
+    buffer.writeln('Terima kasih sudah bertransaksi di ${appData.businessName}.');
     return buffer.toString();
   }
 
@@ -41,9 +38,9 @@ class ReceiptScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.pal.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: FlundsColors.surfaceLine),
+                  border: Border.all(color: context.pal.line),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +54,7 @@ class ReceiptScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       formatRupiah(transaction.amount),
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: FlundsColors.income),
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: context.pal.income),
                     ),
                     if (transaction.note.trim().isNotEmpty) ...[
                       const SizedBox(height: 14),
@@ -66,7 +63,7 @@ class ReceiptScreen extends StatelessWidget {
                     ],
                     const Divider(height: 28),
                     Text(
-                      'Terima kasih telah bertransaksi dengan ${appData.businessName}.',
+                      'Terima kasih sudah bertransaksi di ${appData.businessName}.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -78,12 +75,12 @@ class ReceiptScreen extends StatelessWidget {
                   await Clipboard.setData(ClipboardData(text: _receiptText));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Nota disalin — tinggal tempel ke chat pembeli')),
+                      const SnackBar(content: Text('Nota disalin. Tempel ke chat pembeli.')),
                     );
                   }
                 },
                 icon: const Icon(Icons.copy_all_outlined, size: 18),
-                label: const Text('Salin Nota sebagai Teks'),
+                label: const Text('Salin nota sebagai teks'),
               ),
             ],
           ),

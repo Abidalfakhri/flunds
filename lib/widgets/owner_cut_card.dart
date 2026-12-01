@@ -1,104 +1,77 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import 'flunds_card.dart';
 import 'info_sheet.dart';
 
 class OwnerCutCard extends StatelessWidget {
-  final String safeAmount;
+  final int safeAmount;
   final VoidCallback? onWithdrawPressed;
 
   const OwnerCutCard({super.key, required this.safeAmount, this.onWithdrawPressed});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FlundsColors.ownerCutBg,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 390;
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+    final amountText = safeAmount > 0 ? 'Aman diambil ${formatRupiahCompact(safeAmount)}' : 'Belum ada yang aman diambil';
 
-          final details = Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.savings_outlined, color: FlundsColors.ownerCutText, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return FlundsCard(
+      color: pal.infoSoft,
+      borderColor: Colors.transparent,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(12)),
+            child: Icon(Icons.savings_outlined, color: pal.info, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    GestureDetector(
-                      onTap: () => showInfoSheet(
+                    Text('Gaji pemilik', style: text.bodySmall?.copyWith(color: pal.info, fontWeight: FontWeight.w600)),
+                    IconButton(
+                      tooltip: 'Apa itu gaji pemilik?',
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      onPressed: () => showInfoSheet(
                         context,
                         icon: Icons.savings_outlined,
-                        title: "Apa itu Owner's Cut?",
-                        body:
-                            "Owner's Cut adalah jumlah uang yang aman kamu ambil dari kas usaha sebagai \"gaji\" pemilik, tanpa mengganggu uang operasional dan tanpa membuat kas usaha cepat habis. Flunds menghitungnya otomatis dari saldo kas dan kebiasaan pengeluaranmu.",
+                        title: 'Apa itu gaji pemilik?',
+                        body: 'Uang dari kas usaha yang aman kamu ambil untuk keperluan pribadi tanpa '
+                            'mengganggu modal operasional. Flunds menghitungnya dari kelebihan saldo di atas '
+                            'cadangan operasional, dikali porsi yang kamu atur di pengaturan usaha.',
                       ),
-                      child: Text(
-                        "Gaji Pemilik (Owner's Cut)",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: FlundsColors.ownerCutText,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    FittedBox(
-                      alignment: Alignment.centerLeft,
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Aman ditarik $safeAmount',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                      icon: Icon(Icons.help_outline, size: 16, color: pal.info),
                     ),
                   ],
                 ),
-              ),
-            ],
-          );
-
-          if (compact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                details,
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: onWithdrawPressed,
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 42)),
-                  child: const Text('Tarik'),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(amountText, style: text.titleMedium),
                 ),
               ],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(child: details),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: onWithdrawPressed,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(0, 42),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                child: const Text('Tarik'),
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: onWithdrawPressed,
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            child: const Text('Ambil'),
+          ),
+        ],
       ),
     );
   }
 }
-

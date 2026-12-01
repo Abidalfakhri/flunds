@@ -30,9 +30,6 @@ const _colorChoices = [
 class CategoryFormScreen extends StatefulWidget {
   final Category? existing;
 
-                                                                        
-                                                                    
-                                                    
   final CategoryType? initialType;
 
   const CategoryFormScreen({super.key, this.existing, this.initialType});
@@ -92,7 +89,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       if (result == UpdateCategoryResult.typeInUse) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Jenis kategori tidak bisa diubah karena sudah dipakai transaksi. Buat kategori baru jika ingin mengganti pemasukan/pengeluaran.'),
+            content: Text('Jenis kategori tidak bisa diubah karena sudah dipakai transaksi. Buat kategori baru kalau ingin pindah jenis.'),
           ),
         );
         return;
@@ -116,7 +113,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.isEditing ? 'Ubah Kategori' : 'Kategori Baru')),
+      appBar: AppBar(title: Text(widget.isEditing ? 'Ubah kategori' : 'Kategori baru')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -176,11 +173,11 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: selected ? _color.withValues(alpha: 0.15) : FlundsColors.surface,
+                          color: selected ? _color.withValues(alpha: 0.15) : context.pal.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: selected ? _color : FlundsColors.surfaceLine, width: selected ? 1.6 : 1),
+                          border: Border.all(color: selected ? _color : context.pal.line, width: selected ? 1.6 : 1),
                         ),
-                        child: Icon(icon, size: 19, color: selected ? _color : FlundsColors.textMuted),
+                        child: Icon(icon, size: 19, color: selected ? _color : context.pal.muted),
                       ),
                     );
                   }).toList(),
@@ -201,7 +198,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                         decoration: BoxDecoration(
                           color: color,
                           shape: BoxShape.circle,
-                          border: selected ? Border.all(color: FlundsColors.textPrimary, width: 2) : null,
+                          border: selected ? Border.all(color: context.pal.text, width: 2) : null,
                         ),
                         child: selected ? const Icon(Icons.check, color: Colors.white, size: 16) : null,
                       ),
@@ -211,7 +208,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _submit,
-                  child: Text(widget.isEditing ? 'Simpan Perubahan' : 'Simpan Kategori'),
+                  child: Text(widget.isEditing ? 'Simpan perubahan' : 'Simpan'),
                 ),
               ],
             ),

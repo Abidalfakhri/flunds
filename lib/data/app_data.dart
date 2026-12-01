@@ -16,7 +16,6 @@ enum UpdateCategoryResult { success, notFound, typeInUse }
 class AppData extends ChangeNotifier {
   int _idCounter = 0;
 
-                                                                              
   String _newId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}-${_idCounter++}';
 
@@ -187,11 +186,6 @@ class AppData extends ChangeNotifier {
     notifyListeners();
   }
 
-
-                                                                          
-               
-                                                                          
-
   final List<Category> _categories = [];
 
   List<Category> get categories => List.unmodifiable(_categories);
@@ -311,7 +305,6 @@ class AppData extends ChangeNotifier {
     return DeleteCategoryResult.success;
   }
 
-                                                                   
   List<String> get dataIntegrityIssues {
     final issues = <String>[];
 
@@ -351,10 +344,6 @@ class AppData extends ChangeNotifier {
 
     return List.unmodifiable(issues);
   }
-
-                                                                          
-                 
-                                                                          
 
   final List<TransactionItem> _transactions = [];
 
@@ -720,10 +709,6 @@ class AppData extends ChangeNotifier {
         (sum, t) => sum + t.amount,
       );
 
-                                                                          
-                    
-                                                                          
-
   final List<DebtItem> _debts = [];
 
   List<DebtItem> get debts {
@@ -850,10 +835,6 @@ class AppData extends ChangeNotifier {
     return removed;
   }
 
-                                                                          
-                    
-                                                                          
-
   final List<SavingsGoal> _goals = [];
 
   List<SavingsGoal> get goals =>
@@ -970,10 +951,6 @@ class AppData extends ChangeNotifier {
     return removed;
   }
 
-                                                                          
-             
-                                                                          
-
   List<Insight> get insights {
     final list = <Insight>[];
 
@@ -982,10 +959,9 @@ class AppData extends ChangeNotifier {
         Insight(
           title: 'Kas menipis',
           message:
-              'Uang kas diperkirakan hanya cukup untuk '
-              '$runwayDays hari lagi, di bawah batas aman '
-              '$runwayThresholdDays hari. Coba kurangi '
-              'pengeluaran atau tambah pemasukan.',
+              'Kas cukup untuk $runwayDays hari lagi, di bawah '
+              'batas aman $runwayThresholdDays hari. Kurangi '
+              'pengeluaran atau tagih piutang.',
           icon: Icons.water_drop_outlined,
           level: InsightLevel.critical,
           action: InsightAction.openAnalysis,
@@ -1005,13 +981,10 @@ class AppData extends ChangeNotifier {
       list.add(
         Insight(
           title:
-              '${overdue.length} utang/piutang jatuh tempo',
+              '${overdue.length} catatan lewat jatuh tempo',
           message:
-              'Ada ${overdue.length} catatan yang lewat '
-              'tanggal jatuh tempo senilai '
-              '${formatRupiahCompact(totalOverdue)}. '
-              'Segera tagih atau lunasi supaya arus kas '
-              'tetap sehat.',
+              'Nilainya ${formatRupiahCompact(totalOverdue)}. '
+              'Tagih atau bayar secepatnya.',
           icon: Icons.event_busy_outlined,
           level: InsightLevel.warning,
           action: InsightAction.openDebts,
@@ -1030,12 +1003,10 @@ class AppData extends ChangeNotifier {
         list.add(
           Insight(
             title:
-                'Anggaran ${cat.name} kebobolan',
+                'Anggaran ${cat.name} terlampaui',
             message:
                 'Pengeluaran kategori ini sudah '
-                '${(usage * 100).round()}% dari anggaran '
-                'bulanan. Coba tinjau lagi pengeluaran '
-                'di kategori ini.',
+                '${(usage * 100).round()}% dari anggaran bulan ini.',
             icon:
                 Icons.report_gmailerrorred_outlined,
             level: InsightLevel.critical,
@@ -1050,8 +1021,7 @@ class AppData extends ChangeNotifier {
                 'Anggaran ${cat.name} hampir habis',
             message:
                 'Sudah terpakai '
-                '${(usage * 100).round()}% dari anggaran '
-                'bulanan untuk kategori ini.',
+                '${(usage * 100).round()}% dari anggaran bulan ini.',
             icon: Icons.speed_outlined,
             level: InsightLevel.warning,
             action:
@@ -1072,11 +1042,10 @@ class AppData extends ChangeNotifier {
         list.add(
           Insight(
             title:
-                'Target "${g.name}" mendekati tenggat',
+                'Target ${g.name} hampir jatuh tempo',
             message:
-                'Tinggal $daysLeft hari lagi, baru '
-                'terkumpul '
-                '${(g.progress * 100).round()}% dari target.',
+                'Sisa $daysLeft hari, baru terkumpul '
+                '${(g.progress * 100).round()}%.',
             icon: Icons.flag_outlined,
             level: InsightLevel.warning,
             action: InsightAction.openGoals,
@@ -1088,10 +1057,9 @@ class AppData extends ChangeNotifier {
     if (list.isEmpty) {
       list.add(
         const Insight(
-          title: 'Semua terlihat sehat',
+          title: 'Tidak ada yang perlu dicek',
           message:
-              'Tidak ada peringatan saat ini. Terus catat '
-              'transaksi supaya pantauan tetap akurat.',
+              'Kas, utang, dan anggaran masih dalam batas aman.',
           icon: Icons.check_circle_outline,
           level: InsightLevel.info,
         ),
@@ -1100,10 +1068,6 @@ class AppData extends ChangeNotifier {
 
     return list;
   }
-
-                                                                          
-                      
-                                                                          
 
   static const List<Category> _defaultCategoryTemplates = [
         Category(

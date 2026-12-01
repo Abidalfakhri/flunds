@@ -80,12 +80,9 @@ class AiService {
         const Duration(seconds: 20)),
   ];
 
-
   static const Duration _idleTimeout = Duration(seconds: 15);
 
-
   static const Duration _totalBudget = Duration(seconds: 55);
-
 
   static const int _maxOutputTokens = 4096;
 
@@ -183,16 +180,14 @@ class AiService {
     var s = raw.replaceAll(RegExp(r'\*\*|__'), '');
     s = s.replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '');
     s = s.replaceAll('`', '');
+    s = s.replaceAll(RegExp(r'\s*—\s*'), ', ');
+    s = s.replaceAll(RegExp('["“”]'), '');
     s = s.replaceAllMapped(
-      RegExp(r'^(\s*)[*•]\s+', multiLine: true),
-      (m) => '${m[1]}- ',
+      RegExp(r'^(\s*)[-*•]\s+', multiLine: true),
+      (m) => '${m[1]}• ',
     );
     return s.trim();
   }
-
-  // ============================================================
-  // INTERNAL
-  // ============================================================
 
   Future<String> _collect(Stream<String> stream) async {
     var last = '';
@@ -291,7 +286,7 @@ class AiService {
         final spec = _chain[i];
         if (i > 0 && total.elapsed > _totalBudget) break;
 
-        status.value = i == 0 ? null : 'Mencoba ${spec.label}…';
+        status.value = i == 0 ? null : 'Mencoba ${spec.label}';
 
         for (var attempt = 1; attempt <= 2; attempt++) {
           var received = false;
@@ -356,9 +351,7 @@ class AiService {
     );
   }
 
-
   // KLASIFIKASI ERROR
- 
 
   String _rawMessage(Object e) {
     if (e is FirebaseAIException) return e.message;

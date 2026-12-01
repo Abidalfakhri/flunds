@@ -74,7 +74,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
       );
       if (!updated) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Catatan tidak bisa diperbarui. Data mungkin sudah berubah.')),
+          const SnackBar(content: Text('Catatan gagal diperbarui. Datanya mungkin sudah berubah.')),
         );
         return;
       }
@@ -105,7 +105,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Catatan ini sudah tidak tersedia.')),
+        const SnackBar(content: Text('Catatan ini sudah tidak ada.')),
       );
     }
   }
@@ -115,11 +115,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     final isReceivable = _type == DebtType.receivable;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEditing ? 'Ubah Catatan' : 'Utang / Piutang Baru'),
+        title: Text(widget.isEditing ? 'Ubah catatan' : (isReceivable ? 'Piutang baru' : 'Utang baru')),
         actions: [
           if (widget.isEditing)
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: FlundsColors.expense),
+              tooltip: 'Hapus catatan',
+              icon: Icon(Icons.delete_outline, color: context.pal.expense),
               onPressed: _delete,
             ),
         ],
@@ -132,7 +133,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Text('Jenis catatan', style: Theme.of(context).textTheme.bodySmall),
+                Text('Jenis', style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 8),
                 SegmentedButton<DebtType>(
                   segments: const [
@@ -147,8 +148,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   controller: _partyController,
                   decoration: InputDecoration(
                     labelText: isReceivable
-                        ? 'Nama pelanggan / pihak yang berutang'
-                        : 'Nama supplier / pihak yang dibayar',
+                        ? 'Nama pelanggan yang berutang'
+                        : 'Nama pemasok yang kamu utangi',
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
                 ),
@@ -168,7 +169,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _pickDueDate,
                   icon: const Icon(Icons.event_outlined, size: 16),
-                  label: Text('Jatuh tempo: ${_dueDate.day}/${_dueDate.month}/${_dueDate.year}'),
+                  label: Text('Jatuh tempo ${formatDateFull(_dueDate)}'),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -179,7 +180,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 const SizedBox(height: 22),
                 ElevatedButton(
                   onPressed: _submit,
-                  child: Text(widget.isEditing ? 'Simpan Perubahan' : 'Simpan Catatan'),
+                  child: Text(widget.isEditing ? 'Simpan perubahan' : 'Simpan'),
                 ),
               ],
             ),

@@ -12,22 +12,31 @@ class OwnerWithdrawScreen extends StatefulWidget {
 
 class _OwnerWithdrawScreenState extends State<OwnerWithdrawScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _controller = TextEditingController();
+  final _amountController = TextEditingController();
   final _noteController = TextEditingController();
-  bool _melebihi = false;
+  bool _overLimit = false;
 
-  void _cek(String value) {
-    final nominal = int.tryParse(value.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    setState(() => _melebihi = nominal > appData.ownerCutSafeAmount);
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _noteController.dispose();
+    super.dispose();
   }
 
-  void _konfirmasi() {
+  int get _amount => int.tryParse(_amountController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+  void _checkLimit(String _) {
+    setState(() => _overLimit = _amount > appData.ownerCutSafeAmount);
+  }
+
+  void _confirm() {
     if (!_formKey.currentState!.validate()) return;
-    final nominal = int.parse(_controller.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    final amount = _amount;
+    final note = _noteController.text.trim();
 
     appData.addTransaction(
-      title: "Owner's cut${_noteController.text.trim().isEmpty ? '' : ' - ${_noteController.text.trim()}'}",
-      amount: nominal,
+      title: note.isEmpty ? 'Gaji pemilik' : 'Gaji pemilik: $note',
+      amount: amount,
       categoryId: 'cat-owner-cut',
       date: DateTime.now(),
       isPersonal: true,
@@ -35,14 +44,17 @@ class _OwnerWithdrawScreenState extends State<OwnerWithdrawScreen> {
 
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Penarikan ${formatRupiah(nominal)} berhasil dicatat')),
+      SnackBar(content: Text('Pengambilan ${formatRupiah(amount)} dicatat')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Tarik Owner's Cut")),
+      appBar: AppBar(title: const Text('Ambil gaji pemilik')),
       body: ListenableBuilder(
         listenable: appData,
         builder: (context, _) {
@@ -57,27 +69,27 @@ class _OwnerWithdrawScreenState extends State<OwnerWithdrawScreen> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: FlundsColors.ownerCutBg, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: pal.infoSoft, borderRadius: BorderRadius.circular(16)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Batas aman penarikan saat ini', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: FlundsColors.ownerCutText)),
+                          Text('Batas aman saat ini', style: text.bodySmall?.copyWith(color: pal.info)),
                           const SizedBox(height: 4),
-                          Text(formatRupiah(appData.ownerCutSafeAmount), style: Theme.of(context).textTheme.headlineSmall),
+                          Text(formatRupiah(appData.ownerCutSafeAmount), style: text.headlineSmall),
                         ],
                       ),
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
-                      controller: _controller,
+                      controller: _amountController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [AmountInputFormatter()],
-                      onChanged: _cek,
-                      decoration: const InputDecoration(labelText: 'Nominal penarikan', prefixText: 'Rp '),
+                      onChanged: _checkLimit,
+                      decoration: const InputDecoration(labelText: 'Jumlah diambil', prefixText: 'Rp '),
                       validator: (v) {
                         final n = int.tryParse((v ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
                         if (n == null || n <= 0) return 'Masukkan nominal yang valid';
-                        if (n > appData.currentBalance) return 'Melebihi saldo kas yang tersedia';
+                        if (n > appData.currentBalance) return 'Melebihi saldo kas yang ada';
                         return null;
                       },
                     ),
@@ -86,20 +98,20 @@ class _OwnerWithdrawScreenState extends State<OwnerWithdrawScreen> {
                       controller: _noteController,
                       decoration: const InputDecoration(labelText: 'Keperluan (opsional)'),
                     ),
-                    if (_melebihi) ...[
+                    if (_overLimit) ...[
                       const SizedBox(height: 14),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: FlundsColors.expenseSoft, borderRadius: BorderRadius.circular(12)),
-                        child: const Row(
+                        decoration: BoxDecoration(color: pal.expenseSoft, borderRadius: BorderRadius.circular(12)),
+                        child: Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, size: 18, color: FlundsColors.expense),
-                            SizedBox(width: 8),
+                            Icon(Icons.warning_amber_rounded, size: 18, color: pal.expense),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Penarikan melebihi batas aman yang direkomendasikan. Runway kas bisa turun di bawah ambang batas.',
-                                style: TextStyle(color: FlundsColors.expense, fontSize: 12.5),
+                                'Jumlah ini melebihi batas aman. Kas bisa turun di bawah batas ${appData.runwayThresholdDays} hari.',
+                                style: TextStyle(color: pal.expense, fontSize: 12.5),
                               ),
                             ),
                           ],
@@ -108,9 +120,11 @@ class _OwnerWithdrawScreenState extends State<OwnerWithdrawScreen> {
                     ],
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: _konfirmasi,
-                      style: ElevatedButton.styleFrom(backgroundColor: _melebihi ? FlundsColors.expense : FlundsColors.primary),
-                      child: Text(_melebihi ? 'Tarik Meski Melebihi Batas' : 'Konfirmasi Penarikan'),
+                      onPressed: _confirm,
+                      style: _overLimit
+                          ? ElevatedButton.styleFrom(backgroundColor: pal.expense, foregroundColor: pal.bg)
+                          : null,
+                      child: Text(_overLimit ? 'Tetap catat pengambilan' : 'Catat pengambilan'),
                     ),
                   ],
                 ),

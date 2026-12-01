@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     final error = await auth.signIn(_email.text, _password.text);
     if (!mounted) return;
-                                                            
+
     setState(() {
       _busy = _Busy.none;
       _error = error;
@@ -71,11 +71,11 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const AuthLogo(),
               const SizedBox(height: 36),
-              Text('Selamat datang kembali', style: text.headlineSmall),
+              Text('Masuk ke Flunds', style: text.headlineSmall),
               const SizedBox(height: 6),
               Text(
-                'Masuk untuk melihat kas, utang, dan owner\'s cut usahamu.',
-                style: text.bodyMedium?.copyWith(color: FlundsColors.textMuted),
+                'Lihat kas, utang, dan gaji pemilik usahamu.',
+                style: text.bodyMedium?.copyWith(color: context.pal.muted),
               ),
               const SizedBox(height: 24),
               if (_error != null) ...[
@@ -107,8 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 loading: _busy == _Busy.login,
                 onPressed: idle ? _login : null,
               ),
-              const SizedBox(height: 22),
-              const SizedBox(height: 4),
+              const SizedBox(height: 26),
               const _OrDivider(),
               const SizedBox(height: 18),
               OutlinedButton.icon(
@@ -120,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2.2),
                       )
                     : const Icon(Icons.person_outline, size: 20),
-                label: const Text('Lanjut sebagai Tamu'),
+                label: const Text('Coba sebagai tamu'),
               ),
               const SizedBox(height: 22),
               Row(

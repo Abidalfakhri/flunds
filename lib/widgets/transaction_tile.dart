@@ -18,9 +18,11 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
     final category = appData.categoryById(item.categoryId);
     final isIncome = category.isIncome;
-    final amountColor = isIncome ? FlundsColors.income : FlundsColors.expense;
+    final amountColor = isIncome ? pal.income : pal.expense;
     final sign = isIncome ? '+' : '-';
 
     return InkWell(
@@ -28,7 +30,7 @@ class TransactionTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
         decoration: BoxDecoration(
-          border: showDivider ? const Border(bottom: BorderSide(color: FlundsColors.surfaceLine)) : null,
+          border: showDivider ? Border(bottom: BorderSide(color: pal.line)) : null,
         ),
         child: Row(
           children: [
@@ -36,7 +38,7 @@ class TransactionTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: category.color.withValues(alpha: 0.12),
+                color: category.color.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(category.icon, size: 19, color: category.color),
@@ -46,11 +48,38 @@ class TransactionTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.title, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 2),
                   Text(
-                    '${category.name} · ${formatDateShort(item.date)}${item.isPersonal ? ' · Pribadi' : ''}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    item.title,
+                    style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${category.name}, ${formatDateShort(item.date)}',
+                          style: text.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (item.isPersonal) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: pal.accentSoft,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Pribadi',
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: pal.accent),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

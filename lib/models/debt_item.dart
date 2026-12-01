@@ -2,9 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum DebtType { payable, receivable }
 
-                                                                             
-                                                                  
-                                                                 
 class DebtItem {
   final String id;
   final DebtType type;

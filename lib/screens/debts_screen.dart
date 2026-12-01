@@ -3,9 +3,10 @@ import '../data/app_data.dart';
 import '../models/debt_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
-import '../utils/responsive.dart';
+import '../utils/navigation.dart';
 import '../widgets/debt_tile.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/flunds_card.dart';
 import 'debt_form_screen.dart';
 
 class DebtsScreen extends StatefulWidget {
@@ -36,11 +37,25 @@ class _DebtsScreenState extends State<DebtsScreen> with SingleTickerProviderStat
     return all;
   }
 
+  void _togglePaid(DebtItem debt) {
+    final markPaid = !debt.isPaid;
+    appData.toggleDebtPaid(debt.id);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(markPaid ? 'Ditandai lunas: ${debt.partyName}' : 'Status lunas dibatalkan'),
+          action: SnackBarAction(label: 'Urungkan', onPressed: () => appData.toggleDebtPaid(debt.id)),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Utang & Piutang'),
+        title: const Text('Utang dan piutang'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
@@ -54,80 +69,71 @@ class _DebtsScreenState extends State<DebtsScreen> with SingleTickerProviderStat
         listenable: appData,
         builder: (context, _) {
           final all = appData.debts;
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: ContentBounds(
-                  maxWidth: 820,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _TotalCard(
-                          label: 'Total piutang',
-                          hint: 'Uang yang masih harus diterima',
-                          value: formatRupiahCompact(appData.totalReceivable),
-                          color: FlundsColors.income,
-                          icon: Icons.call_received_rounded,
+
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _TotalCard(
+                            label: 'Piutang',
+                            hint: 'Belum diterima',
+                            value: formatRupiahCompact(appData.totalReceivable),
+                            color: context.pal.income,
+                            icon: Icons.call_received_rounded,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _TotalCard(
-                          label: 'Total utang',
-                          hint: 'Uang yang masih harus dibayar',
-                          value: formatRupiahCompact(appData.totalPayable),
-                          color: FlundsColors.expense,
-                          icon: Icons.call_made_rounded,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _TotalCard(
+                            label: 'Utang',
+                            hint: 'Belum dibayar',
+                            value: formatRupiahCompact(appData.totalPayable),
+                            color: context.pal.expense,
+                            icon: Icons.call_made_rounded,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: List.generate(3, (i) {
-                    final items = _filterFor(i, all);
-                    if (items.isEmpty) {
-                      return const EmptyState(
-                        icon: Icons.handshake_outlined,
-                        title: 'Belum ada catatan',
-                        message: 'Tekan tombol + untuk mencatat utang atau piutang pertamamu.',
-                      );
-                    }
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 820),
-                        child: ListView.builder(
+                  Expanded(
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: List.generate(3, (i) {
+                        final items = _filterFor(i, all);
+                        if (items.isEmpty) {
+                          return const EmptyState(
+                            icon: Icons.handshake_outlined,
+                            title: 'Belum ada catatan',
+                            message: 'Tekan Catat untuk menambah utang atau piutang pertamamu.',
+                          );
+                        }
+                        return ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                           itemCount: items.length,
                           itemBuilder: (context, index) {
                             final debt = items[index];
                             return DebtTile(
                               debt: debt,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => DebtFormScreen(existing: debt)),
-                              ),
-                              onTogglePaid: () => appData.toggleDebtPaid(debt.id),
+                              onTap: () => pushScreen(context, DebtFormScreen(existing: debt)),
+                              onTogglePaid: () => _togglePaid(debt),
                             );
                           },
-                        ),
-                      ),
-                    );
-                  }),
-                ),
+                        );
+                      }),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           );
         },
       ),
-                                                                              
-                                                                             
-                                                                              
-                                                                         
     );
   }
 }
@@ -149,13 +155,11 @@ class _TotalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final text = Theme.of(context).textTheme;
+
+    return FlundsCard(
+      radius: 16,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -163,13 +167,16 @@ class _TotalCard extends StatelessWidget {
             children: [
               Icon(icon, size: 15, color: color),
               const SizedBox(width: 6),
-              Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Text(label, style: text.bodySmall),
             ],
           ),
           const SizedBox(height: 6),
-          Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: color)),
-          const SizedBox(height: 2),
-          Text(hint, style: Theme.of(context).textTheme.bodySmall, maxLines: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: text.titleLarge?.copyWith(color: color)),
+          ),
+          Text(hint, style: text.bodySmall),
         ],
       ),
     );

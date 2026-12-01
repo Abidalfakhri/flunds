@@ -7,6 +7,7 @@ import '../utils/formatters.dart';
 import '../utils/responsive.dart';
 import '../utils/summary_builder.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/flunds_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_card.dart';
 import 'simulation_screen.dart';
@@ -33,71 +34,58 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
     super.dispose();
   }
 
-  Future<void> _shareSummary(BuildContext context) async {
+  Future<void> _shareSummary() async {
     await Clipboard.setData(ClipboardData(text: buildCashflowSummary(appData)));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ringkasan disalin — tinggal tempel ke WhatsApp atau catatanmu')),
-      );
-    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ringkasan kas disalin. Tempel ke WhatsApp atau catatanmu.')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final sidePadding = context.isExpanded ? 32.0 : 18.0;
+    final maxWidth = context.isExpanded ? 980.0 : 720.0;
+
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
           listenable: appData,
           builder: (context, _) {
-            final hasTransactions = appData.transactions.isNotEmpty;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    context.isExpanded ? 32 : 18,
-                    14,
-                    context.isExpanded ? 32 : 18,
-                    0,
-                  ),
+                  padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 8),
                   child: ContentBounds(
-                    maxWidth: context.isExpanded ? 980 : 720,
+                    maxWidth: maxWidth,
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Analisis Usaha', style: Theme.of(context).textTheme.headlineSmall),
+                              Text('Analisis usaha', style: text.headlineSmall),
                               const SizedBox(height: 4),
-                              Text(
-                                'Ringkasan performa kas ${appData.businessName} bulan ini',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
+                              Text('Kas ${appData.businessName} bulan ini', style: text.bodySmall),
                             ],
                           ),
                         ),
                         IconButton.filledTonal(
-                          onPressed: () => _shareSummary(context),
-                          tooltip: 'Bagikan ringkasan',
+                          onPressed: _shareSummary,
+                          tooltip: 'Salin ringkasan kas',
                           icon: const Icon(Icons.ios_share_outlined, size: 19),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
                 TabBar(
                   controller: _tabController,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelColor: FlundsColors.primary,
-                  unselectedLabelColor: FlundsColors.textMuted,
-                  indicatorColor: FlundsColors.primary,
                   tabs: const [
                     Tab(text: 'Ringkasan'),
-                    Tab(text: 'Simulasi What-If'),
+                    Tab(text: 'Simulasi'),
                   ],
                 ),
                 Expanded(
@@ -105,52 +93,16 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
                     controller: _tabController,
                     children: [
                       SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          context.isExpanded ? 32 : 18,
-                          14,
-                          context.isExpanded ? 32 : 18,
-                          90,
-                        ),
+                        padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 40),
                         child: ContentBounds(
-                          maxWidth: context.isExpanded ? 980 : 720,
-                          child: !hasTransactions
+                          maxWidth: maxWidth,
+                          child: appData.transactions.isEmpty
                               ? const EmptyState(
                                   icon: Icons.bar_chart_outlined,
                                   title: 'Belum ada data',
-                                  message: 'Catat transaksi dulu supaya analisis bisa muncul di sini.',
+                                  message: 'Catat transaksi dulu, lalu analisisnya muncul di sini.',
                                 )
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _SummaryGrid(),
-                                    if (appData.taxEstimateEnabled) ...[
-                                      const SizedBox(height: 22),
-                                      const SectionHeader(title: 'Estimasi Pajak UMKM'),
-                                      const SizedBox(height: 10),
-                                      _TaxEstimateCard(),
-                                    ],
-                                    const SizedBox(height: 22),
-                                    const SectionHeader(title: 'Anggaran kategori bulan ini'),
-                                    const SizedBox(height: 10),
-                                    _BudgetSection(),
-                                    const SizedBox(height: 22),
-                                    const SectionHeader(title: 'Arus kas 14 hari terakhir'),
-                                    const SizedBox(height: 10),
-                                    _CashflowTrendCard(),
-                                    const SizedBox(height: 22),
-                                    const SectionHeader(title: 'Pengeluaran per kategori (sepanjang waktu)'),
-                                    const SizedBox(height: 10),
-                                    _CategoryBreakdownCard(type: CategoryType.expense),
-                                    const SizedBox(height: 22),
-                                    const SectionHeader(title: 'Pemasukan per kategori (sepanjang waktu)'),
-                                    const SizedBox(height: 10),
-                                    _CategoryBreakdownCard(type: CategoryType.income),
-                                    const SizedBox(height: 22),
-                                    const SectionHeader(title: 'Bisnis vs. pribadi (sepanjang waktu)'),
-                                    const SizedBox(height: 10),
-                                    _BusinessVsPersonalCard(),
-                                  ],
-                                ),
+                              : const _SummaryTab(),
                         ),
                       ),
                       const SimulationTabView(),
@@ -166,43 +118,57 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
   }
 }
 
+class _SummaryTab extends StatelessWidget {
+  const _SummaryTab();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SummaryGrid(),
+        if (appData.taxEstimateEnabled) ...[
+          const SizedBox(height: 24),
+          const SectionHeader(title: 'Estimasi pajak UMKM'),
+          const SizedBox(height: 8),
+          const _TaxEstimateCard(),
+        ],
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'Anggaran bulan ini'),
+        const SizedBox(height: 8),
+        const _BudgetSection(),
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'Arus kas 14 hari terakhir'),
+        const SizedBox(height: 8),
+        const _CashflowTrendCard(),
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'Pengeluaran per kategori', subtitle: 'Sepanjang waktu'),
+        const SizedBox(height: 8),
+        const _CategoryBreakdownCard(type: CategoryType.expense),
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'Pemasukan per kategori', subtitle: 'Sepanjang waktu'),
+        const SizedBox(height: 8),
+        const _CategoryBreakdownCard(type: CategoryType.income),
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'Usaha dan pribadi', subtitle: 'Sepanjang waktu'),
+        const SizedBox(height: 8),
+        const _BusinessVsPersonalCard(),
+      ],
+    );
+  }
+}
+
 class _SummaryGrid extends StatelessWidget {
   const _SummaryGrid();
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
     final income = appData.monthIncome;
     final expense = appData.monthExpense;
     final net = income - expense;
     final margin = income > 0 ? (net / income * 100) : 0.0;
-    final netColor = net >= 0 ? FlundsColors.income : FlundsColors.expense;
-
-    final cards = [
-      StatCard(
-        label: 'Pemasukan bulan ini',
-        value: formatRupiahCompact(income),
-        valueColor: FlundsColors.income,
-        icon: Icons.south_west_rounded,
-      ),
-      StatCard(
-        label: 'Pengeluaran bulan ini',
-        value: formatRupiahCompact(expense),
-        valueColor: FlundsColors.expense,
-        icon: Icons.north_east_rounded,
-      ),
-      StatCard(
-        label: 'Laba bersih bulan ini',
-        value: formatRupiahCompact(net),
-        valueColor: netColor,
-        icon: Icons.account_balance_wallet_outlined,
-      ),
-      StatCard(
-        label: 'Margin keuntungan',
-        value: '${margin.toStringAsFixed(0)}%',
-        valueColor: netColor,
-        icon: Icons.percent,
-      ),
-    ];
+    final netColor = net >= 0 ? pal.income : pal.expense;
 
     return GridView.count(
       crossAxisCount: context.isExpanded ? 4 : 2,
@@ -210,34 +176,50 @@ class _SummaryGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: 1.45,
-      children: cards,
+      childAspectRatio: 1.7,
+      children: [
+        StatCard(
+          label: 'Pemasukan',
+          value: formatRupiahCompact(income),
+          valueColor: pal.income,
+          icon: Icons.south_west_rounded,
+        ),
+        StatCard(
+          label: 'Pengeluaran',
+          value: formatRupiahCompact(expense),
+          valueColor: pal.expense,
+          icon: Icons.north_east_rounded,
+        ),
+        StatCard(
+          label: 'Laba bersih',
+          value: formatRupiahCompact(net),
+          valueColor: netColor,
+          icon: Icons.account_balance_wallet_outlined,
+        ),
+        StatCard(
+          label: 'Margin laba',
+          value: '${margin.toStringAsFixed(0)}%',
+          valueColor: netColor,
+          icon: Icons.percent,
+        ),
+      ],
     );
   }
 }
 
-                                                                        
-                                                                         
-                                                                            
-                                               
 class _TaxEstimateCard extends StatelessWidget {
   const _TaxEstimateCard();
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
     final yearIncome = appData.yearIncome;
     final exemptUsage = (yearIncome / AppData.pphFinalUmkmExemptThreshold).clamp(0.0, 1.0).toDouble();
     final estimatedTax = appData.estimatedMonthlyTax;
     final stillExempt = estimatedTax == 0;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
+    return FlundsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -247,13 +229,11 @@ class _TaxEstimateCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Perkiraan pajak bulan ini', style: Theme.of(context).textTheme.bodySmall),
+                    Text('Perkiraan pajak bulan ini', style: text.bodySmall),
                     const SizedBox(height: 4),
                     Text(
                       formatRupiahCompact(estimatedTax),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: stillExempt ? FlundsColors.income : FlundsColors.warning,
-                          ),
+                      style: text.titleLarge?.copyWith(color: stillExempt ? pal.income : pal.warning),
                     ),
                   ],
                 ),
@@ -261,9 +241,8 @@ class _TaxEstimateCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: FlundsColors.ownerCutBg, borderRadius: BorderRadius.circular(12)),
-                alignment: Alignment.center,
-                child: const Icon(Icons.account_balance_outlined, color: FlundsColors.ownerCutText, size: 19),
+                decoration: BoxDecoration(color: pal.infoSoft, borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.account_balance_outlined, color: pal.info, size: 19),
               ),
             ],
           ),
@@ -273,23 +252,23 @@ class _TaxEstimateCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: exemptUsage,
               minHeight: 6,
-              backgroundColor: FlundsColors.surfaceLine,
-              valueColor: const AlwaysStoppedAnimation<Color>(FlundsColors.ownerCutText),
+              backgroundColor: pal.line,
+              valueColor: AlwaysStoppedAnimation<Color>(pal.info),
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Omzet tahun ini: ${formatRupiahCompact(yearIncome)} dari batas bebas pajak '
-            '${formatRupiahCompact(AppData.pphFinalUmkmExemptThreshold)}/tahun',
-            style: Theme.of(context).textTheme.bodySmall,
+            'Omzet tahun ini ${formatRupiahCompact(yearIncome)} dari batas bebas pajak '
+            '${formatRupiahCompact(AppData.pphFinalUmkmExemptThreshold)} per tahun',
+            style: text.bodySmall,
           ),
           const SizedBox(height: 8),
           Text(
             stillExempt
                 ? 'Omzet setahun masih di bawah Rp500 juta, jadi belum kena PPh Final UMKM.'
-                : 'Berdasarkan PPh Final UMKM 0,5% dari omzet di atas Rp500 juta/tahun (PP 55/2022). '
-                    'Perkiraan kasar, bukan pengganti perhitungan resmi atau konsultasi pajak.',
-            style: const TextStyle(fontSize: 11, color: FlundsColors.textMuted),
+                : 'PPh Final UMKM 0,5% dari omzet di atas Rp500 juta per tahun (PP 55/2022). '
+                    'Ini perkiraan kasar, bukan hitungan resmi.',
+            style: text.bodySmall?.copyWith(fontSize: 11.5),
           ),
         ],
       ),
@@ -305,24 +284,19 @@ class _BudgetSection extends StatelessWidget {
     final budgeted = appData.categoriesByType(CategoryType.expense).where((c) => c.hasBudget).toList();
 
     if (budgeted.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: FlundsColors.surfaceLine)),
+      return FlundsCard(
         child: Text(
-          'Belum ada kategori dengan anggaran. Atur anggaran bulanan lewat menu Kelola Kategori supaya Flunds bisa mengingatkan kalau pengeluaran mendekati batas.',
+          'Belum ada kategori dengan anggaran. Atur anggaran bulanan di Akun, menu Kategori dan anggaran.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       );
     }
 
-    return Container(
-      width: double.infinity,
+    return FlundsCard(
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: FlundsColors.surfaceLine)),
       child: Column(
         children: [
-          for (int i = 0; i < budgeted.length; i++)
+          for (var i = 0; i < budgeted.length; i++)
             _BudgetRow(category: budgeted[i], showDivider: i < budgeted.length - 1),
         ],
       ),
@@ -333,20 +307,23 @@ class _BudgetSection extends StatelessWidget {
 class _BudgetRow extends StatelessWidget {
   final Category category;
   final bool showDivider;
+
   const _BudgetRow({required this.category, required this.showDivider});
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
     final spent = appData.categorySpentThisMonth(category.id);
     final budget = category.monthlyBudget!;
     final usage = budget == 0 ? 0.0 : spent / budget;
     final over = usage >= 1.0;
-    final barColor = over ? FlundsColors.expense : (usage >= 0.9 ? FlundsColors.warning : category.color);
+    final barColor = over ? pal.expense : (usage >= 0.9 ? pal.warning : category.color);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: showDivider ? const Border(bottom: BorderSide(color: FlundsColors.surfaceLine)) : null,
+        border: showDivider ? Border(bottom: BorderSide(color: pal.line)) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,10 +332,10 @@ class _BudgetRow extends StatelessWidget {
             children: [
               Icon(category.icon, size: 16, color: category.color),
               const SizedBox(width: 8),
-              Expanded(child: Text(category.name, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+              Expanded(child: Text(category.name, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
               Text(
-                '${formatRupiahCompact(spent)} / ${formatRupiahCompact(budget)}',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: over ? FlundsColors.expense : FlundsColors.textPrimary),
+                '${formatRupiahCompact(spent)} dari ${formatRupiahCompact(budget)}',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: over ? pal.expense : pal.text),
               ),
             ],
           ),
@@ -368,14 +345,14 @@ class _BudgetRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: usage.clamp(0.0, 1.0).toDouble(),
               minHeight: 6,
-              backgroundColor: FlundsColors.surfaceLine,
+              backgroundColor: pal.line,
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            over ? 'Melebihi anggaran ${(usage * 100).round()}%' : '${(usage * 100).round()}% terpakai bulan ini',
-            style: TextStyle(fontSize: 11, color: over ? FlundsColors.expense : FlundsColors.textMuted),
+            over ? 'Melebihi anggaran ${(usage * 100).round()}%' : '${(usage * 100).round()}% terpakai',
+            style: TextStyle(fontSize: 11, color: over ? pal.expense : pal.muted),
           ),
         ],
       ),
@@ -391,18 +368,12 @@ class _CashflowTrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = appData.netCashflowByDay(_days);
-    final entries = data.entries.toList();
+    final pal = context.pal;
+    final entries = appData.netCashflowByDay(_days).entries.toList();
     final maxAbs = entries.fold<int>(1, (m, e) => e.value.abs() > m ? e.value.abs() : m);
 
-    return Container(
-      width: double.infinity,
+    return FlundsCard(
       padding: const EdgeInsets.fromLTRB(10, 16, 10, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -427,7 +398,7 @@ class _CashflowTrendCard extends StatelessWidget {
                                 widthFactor: 1,
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: e.value >= 0 ? FlundsColors.income : FlundsColors.expense,
+                                    color: e.value >= 0 ? pal.income : pal.expense,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                 ),
@@ -438,7 +409,7 @@ class _CashflowTrendCard extends StatelessWidget {
                           Text(
                             '${e.key.day}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 9.5, color: FlundsColors.textMuted),
+                            style: TextStyle(fontSize: 9.5, color: pal.muted),
                           ),
                         ],
                       ),
@@ -451,9 +422,9 @@ class _CashflowTrendCard extends StatelessWidget {
           Wrap(
             spacing: 16,
             runSpacing: 4,
-            children: const [
-              _LegendDot(color: FlundsColors.income, label: 'Kas masuk bersih'),
-              _LegendDot(color: FlundsColors.expense, label: 'Kas keluar bersih'),
+            children: [
+              _LegendDot(color: pal.income, label: 'Kas masuk bersih'),
+              _LegendDot(color: pal.expense, label: 'Kas keluar bersih'),
             ],
           ),
         ],
@@ -465,6 +436,7 @@ class _CashflowTrendCard extends StatelessWidget {
 class _LegendDot extends StatelessWidget {
   final Color color;
   final String label;
+
   const _LegendDot({required this.color, required this.label});
 
   @override
@@ -474,7 +446,7 @@ class _LegendDot extends StatelessWidget {
       children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 11, color: FlundsColors.textMuted)),
+        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
       ],
     );
   }
@@ -482,6 +454,7 @@ class _LegendDot extends StatelessWidget {
 
 class _CategoryBreakdownCard extends StatelessWidget {
   final CategoryType type;
+
   const _CategoryBreakdownCard({required this.type});
 
   @override
@@ -490,29 +463,16 @@ class _CategoryBreakdownCard extends StatelessWidget {
     final total = entries.fold<int>(0, (sum, e) => sum + e.value);
 
     if (entries.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: FlundsColors.surfaceLine),
-        ),
+      return FlundsCard(
         child: Text('Belum ada data untuk kategori ini.', style: Theme.of(context).textTheme.bodySmall),
       );
     }
 
-    return Container(
-      width: double.infinity,
+    return FlundsCard(
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
       child: Column(
         children: [
-          for (int i = 0; i < entries.length; i++)
+          for (var i = 0; i < entries.length; i++)
             _BreakdownRow(
               category: entries[i].key,
               amount: entries[i].value,
@@ -540,10 +500,13 @@ class _BreakdownRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: showDivider ? const Border(bottom: BorderSide(color: FlundsColors.surfaceLine)) : null,
+        border: showDivider ? Border(bottom: BorderSide(color: pal.line)) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,7 +517,7 @@ class _BreakdownRow extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: category.color.withValues(alpha: 0.12),
+                  color: category.color.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Icon(category.icon, size: 16, color: category.color),
@@ -563,16 +526,13 @@ class _BreakdownRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   category.name,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                formatRupiahCompact(amount),
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              Text(formatRupiahCompact(amount), style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: 8),
@@ -584,7 +544,7 @@ class _BreakdownRow extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: share.clamp(0.0, 1.0).toDouble(),
                     minHeight: 6,
-                    backgroundColor: FlundsColors.surfaceLine,
+                    backgroundColor: pal.line,
                     valueColor: AlwaysStoppedAnimation<Color>(category.color),
                   ),
                 ),
@@ -592,11 +552,7 @@ class _BreakdownRow extends StatelessWidget {
               const SizedBox(width: 8),
               SizedBox(
                 width: 36,
-                child: Text(
-                  '${(share * 100).round()}%',
-                  textAlign: TextAlign.right,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                child: Text('${(share * 100).round()}%', textAlign: TextAlign.right, style: text.bodySmall),
               ),
             ],
           ),
@@ -611,6 +567,7 @@ class _BusinessVsPersonalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
     final business = appData.businessOutflow;
     final personal = appData.personalOutflow;
     final total = business + personal;
@@ -618,19 +575,12 @@ class _BusinessVsPersonalCard extends StatelessWidget {
     final businessFlex = (businessShare * 1000).round().clamp(1, 999).toInt();
     final personalFlex = (1000 - businessFlex).clamp(1, 999).toInt();
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FlundsColors.surfaceLine),
-      ),
+    return FlundsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Porsi seluruh pengeluaran tercatat yang dipakai untuk operasional bisnis dibanding kebutuhan pribadi (termasuk owner\'s cut).',
+            'Perbandingan pengeluaran untuk operasional usaha dan kebutuhan pribadi, termasuk gaji pemilik.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 14),
@@ -640,8 +590,8 @@ class _BusinessVsPersonalCard extends StatelessWidget {
               height: 14,
               child: Row(
                 children: [
-                  Expanded(flex: businessFlex, child: Container(color: FlundsColors.primary)),
-                  Expanded(flex: personalFlex, child: Container(color: FlundsColors.accent)),
+                  Expanded(flex: businessFlex, child: Container(color: pal.primary)),
+                  Expanded(flex: personalFlex, child: Container(color: pal.accent)),
                 ],
               ),
             ),
@@ -649,13 +599,9 @@ class _BusinessVsPersonalCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: _LegendStat(color: FlundsColors.primary, label: 'Bisnis', value: formatRupiahCompact(business)),
-              ),
+              Expanded(child: _LegendStat(color: pal.primary, label: 'Usaha', value: formatRupiahCompact(business))),
               const SizedBox(width: 12),
-              Expanded(
-                child: _LegendStat(color: FlundsColors.accent, label: 'Pribadi', value: formatRupiahCompact(personal)),
-              ),
+              Expanded(child: _LegendStat(color: pal.accent, label: 'Pribadi', value: formatRupiahCompact(personal))),
             ],
           ),
         ],
@@ -668,10 +614,13 @@ class _LegendStat extends StatelessWidget {
   final Color color;
   final String label;
   final String value;
+
   const _LegendStat({required this.color, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -685,8 +634,8 @@ class _LegendStat extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-              Text(value, style: Theme.of(context).textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(label, style: text.bodySmall),
+              Text(value, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
           ),
         ),

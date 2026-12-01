@@ -7,6 +7,7 @@ class RunwayCard extends StatelessWidget {
   final int thresholdDays;
   final double progress;
   final String statusLabel;
+  final VoidCallback? onEditThreshold;
 
   const RunwayCard({
     super.key,
@@ -14,115 +15,92 @@ class RunwayCard extends StatelessWidget {
     required this.thresholdDays,
     required this.progress,
     required this.statusLabel,
+    this.onEditThreshold,
   });
 
-  Color get _statusColor {
-    if (statusLabel == 'Sehat') return FlundsColors.income;
-    if (statusLabel == 'Aman') return FlundsColors.primary;
-    return FlundsColors.expense;
-  }
+  bool get _isHealthy => statusLabel == 'Sehat' || statusLabel == 'Aman';
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [FlundsColors.primary, FlundsColors.primaryDark],
+          colors: [pal.heroStart, pal.heroEnd],
         ),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 340;
-              final title = GestureDetector(
-                onTap: () => showInfoSheet(
+          Row(
+            children: [
+              Text('Kas cukup untuk', style: text.bodySmall?.copyWith(color: Colors.white70, fontSize: 13)),
+              IconButton(
+                tooltip: 'Apa artinya?',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => showInfoSheet(
                   context,
                   icon: Icons.water_drop_outlined,
-                  title: 'Apa itu "kas bisa bertahan"?',
-                  body:
-                      'Ini perkiraan berapa hari lagi uang kas usahamu masih cukup untuk menutup pengeluaran sehari-hari, seandainya tidak ada pemasukan tambahan sama sekali. Semakin banyak harinya, semakin aman posisi usahamu.',
+                  title: 'Kas cukup untuk berapa hari?',
+                  body: 'Perkiraan berapa hari saldo kasmu masih cukup menutup pengeluaran harian '
+                      'kalau tidak ada pemasukan baru. Dihitung dari saldo kas dibagi rata-rata '
+                      'pengeluaran harian.',
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'KAS BISA BERTAHAN',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white70,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    const SizedBox(width: 5),
-                    const Icon(Icons.help_outline, size: 14, color: Colors.white70),
-                  ],
-                ),
-              );
-              final status = Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: _statusColor == FlundsColors.expense ? Colors.orangeAccent : Colors.lightGreenAccent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(statusLabel, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              );
-
-              if (compact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [title, const SizedBox(height: 8), status],
-                );
-              }
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Expanded(child: title), const SizedBox(width: 8), status],
-              );
-            },
+                icon: const Icon(Icons.help_outline, size: 18, color: Colors.white70),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _StatusPill(label: statusLabel, healthy: _isHealthy),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '$runwayDays ', style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Colors.white)),
-                const TextSpan(text: 'hari lagi', style: TextStyle(color: Colors.white70, fontSize: 16)),
-              ],
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$runwayDays ', style: text.displaySmall?.copyWith(color: Colors.white)),
+                  const TextSpan(text: 'hari', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            'Batas aman: $thresholdDays hari — bisa diubah lewat tab Profil',
-            style: const TextStyle(fontSize: 11.5, color: Colors.white70),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Batas aman $thresholdDays hari',
+                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                ),
+              ),
+              if (onEditThreshold != null)
+                TextButton(
+                  onPressed: onEditThreshold,
+                  style: TextButton.styleFrom(foregroundColor: Colors.white, visualDensity: VisualDensity.compact),
+                  child: const Text('Ubah'),
+                ),
+            ],
           ),
         ],
       ),
@@ -130,3 +108,35 @@ class RunwayCard extends StatelessWidget {
   }
 }
 
+class _StatusPill extends StatelessWidget {
+  final String label;
+  final bool healthy;
+
+  const _StatusPill({required this.label, required this.healthy});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: healthy ? Colors.lightGreenAccent : Colors.orangeAccent,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}

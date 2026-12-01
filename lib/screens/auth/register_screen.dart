@@ -22,7 +22,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _loading = false;
   String? _error;
 
-                                                                              
   bool get _upgrading => auth.isGuest;
 
   @override
@@ -61,7 +60,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
       return;
     }
-                                                                         
+
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
@@ -77,13 +76,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Buat akun Flunds', style: text.headlineSmall),
+              Text('Buat akun', style: text.headlineSmall),
               const SizedBox(height: 6),
               Text(
                 _upgrading
-                    ? 'Data yang sudah kamu catat sebagai tamu akan ikut tersimpan di akun baru.'
-                    : 'Cukup satu menit. Kamu bisa ubah semua data usaha nanti di Profil.',
-                style: text.bodyMedium?.copyWith(color: FlundsColors.textMuted),
+                    ? 'Catatan yang sudah kamu buat sebagai tamu ikut pindah ke akun baru.'
+                    : 'Data usaha bisa kamu ubah kapan saja di menu Akun.',
+                style: text.bodyMedium?.copyWith(color: context.pal.muted),
               ),
               const SizedBox(height: 24),
               if (_error != null) ...[
@@ -116,7 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   inputFormatters: [AmountInputFormatter()],
                   decoration: const InputDecoration(
-                    labelText: 'Modal / saldo kas awal (opsional)',
+                    labelText: 'Modal awal atau saldo kas (opsional)',
                     prefixText: 'Rp ',
                   ),
                 ),
@@ -137,7 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 12),
               PasswordField(
                 controller: _password,
-                label: 'Kata sandi (min. 6 karakter)',
+                label: 'Kata sandi (minimal 6 karakter)',
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => _submit(),
                 validator: (v) {
@@ -148,7 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 22),
               LoadingButton(
-                label: 'Daftar & Masuk',
+                label: 'Daftar dan masuk',
                 loading: _loading,
                 onPressed: _submit,
               ),

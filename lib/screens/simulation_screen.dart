@@ -37,7 +37,6 @@ class _SimulationTabViewState extends State<SimulationTabView> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
-  DateTime _date = DateTime.now();
   final List<_Scenario> _scenarios = [];
 
   @override
@@ -45,16 +44,6 @@ class _SimulationTabViewState extends State<SimulationTabView> {
     _titleController.dispose();
     _amountController.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(DateTime.now().year + 10),
-    );
-    if (picked != null) setState(() => _date = picked);
   }
 
   void _run() {
@@ -67,7 +56,7 @@ class _SimulationTabViewState extends State<SimulationTabView> {
     final runwayAfter = burn <= 0 ? 0 : (newBalance / burn).clamp(0, 999).round();
     final name = _titleController.text.trim();
     final label = name.isEmpty
-        ? 'Pengeluaran ${formatRupiahCompact(amount)} pada ${formatDateFull(_date)}'
+        ? 'Pengeluaran ${formatRupiahCompact(amount)}'
         : '$name, ${formatRupiahCompact(amount)}';
 
     setState(() {
@@ -153,12 +142,6 @@ class _SimulationTabViewState extends State<SimulationTabView> {
               final n = int.tryParse((v ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
               return (n == null || n <= 0) ? 'Masukkan nominal yang valid' : null;
             },
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.calendar_today_outlined, size: 16),
-            label: Text('Rencana tanggal ${formatDateFull(_date)}'),
           ),
           const SizedBox(height: 12),
           ElevatedButton(onPressed: _run, child: const Text('Hitung dampak')),

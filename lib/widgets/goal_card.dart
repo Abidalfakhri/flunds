@@ -22,6 +22,7 @@ class GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final text = Theme.of(context).textTheme;
+    final tone = pal.tone(goal.color);
     final daysLeft = goal.daysLeft;
     final deadlineLabel = goal.isComplete
         ? 'Target tercapai'
@@ -41,10 +42,10 @@ class GoalCard extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: goal.color.withValues(alpha: 0.16),
+                    color: tone.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(goal.icon, color: goal.color, size: 18),
+                  child: Icon(goal.icon, color: tone, size: 18),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -64,7 +65,7 @@ class GoalCard extends StatelessWidget {
                 value: goal.progress,
                 minHeight: 8,
                 backgroundColor: pal.line,
-                valueColor: AlwaysStoppedAnimation<Color>(goal.color),
+                valueColor: AlwaysStoppedAnimation<Color>(tone),
               ),
             ),
             const SizedBox(height: 8),

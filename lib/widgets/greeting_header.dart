@@ -17,6 +17,14 @@ class GreetingHeader extends StatelessWidget {
     this.notificationCount = 0,
   });
 
+  String get _greeting {
+    final h = DateTime.now().hour;
+    if (h < 11) return 'Selamat pagi';
+    if (h < 15) return 'Selamat siang';
+    if (h < 18) return 'Selamat sore';
+    return 'Selamat malam';
+  }
+
   String get _initial => userName.trim().isEmpty ? '?' : userName.trim()[0].toUpperCase();
 
   @override
@@ -30,7 +38,7 @@ class GreetingHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Halo, $userName', style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('$_greeting, $userName', style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 2),
               Text(businessName, style: text.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
@@ -55,7 +63,7 @@ class GreetingHeader extends StatelessWidget {
         Tooltip(
           message: 'Buka akun',
           child: Material(
-            color: pal.primarySoft,
+            color: pal.primary,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -66,7 +74,7 @@ class GreetingHeader extends StatelessWidget {
                 child: Center(
                   child: Text(
                     _initial,
-                    style: TextStyle(color: pal.primary, fontWeight: FontWeight.w700, fontSize: 18),
+                    style: TextStyle(color: pal.onPrimary, fontWeight: FontWeight.w700, fontSize: 18),
                   ),
                 ),
               ),

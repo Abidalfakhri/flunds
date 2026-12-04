@@ -173,11 +173,11 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: selected ? _color.withValues(alpha: 0.15) : context.pal.surface,
+                          color: selected ? context.pal.tone(_color).withValues(alpha: 0.15) : context.pal.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: selected ? _color : context.pal.line, width: selected ? 1.6 : 1),
+                          border: Border.all(color: selected ? context.pal.tone(_color) : context.pal.line, width: selected ? 1.6 : 1),
                         ),
-                        child: Icon(icon, size: 19, color: selected ? _color : context.pal.muted),
+                        child: Icon(icon, size: 19, color: selected ? context.pal.tone(_color) : context.pal.muted),
                       ),
                     );
                   }).toList(),

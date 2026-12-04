@@ -45,7 +45,8 @@ class DashboardScreen extends StatelessWidget {
           builder: (context, _) {
             final insights = appData.insights;
             final alertCount = insights.where((i) => i.level != InsightLevel.info).length;
-            final topInsight = insights.first;
+            final topInsight = insights.reduce((a, b) => b.level.index > a.level.index ? b : a);
+            final hasDebts = appData.totalReceivable > 0 || appData.totalPayable > 0;
             final sidePadding = context.isExpanded ? 32.0 : 18.0;
             final twoColumns = context.screenWidth >= 900;
 
@@ -91,12 +92,12 @@ class DashboardScreen extends StatelessWidget {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(flex: 3, child: Column(children: _spaced([runway, cash, owner, debts, recent]))),
+                      Expanded(flex: 3, child: Column(children: _spaced([runway, cash, owner, if (hasDebts) debts, recent]))),
                       const SizedBox(width: 16),
                       Expanded(flex: 2, child: Column(children: _spaced([tools, ai, goals]))),
                     ],
                   )
-                : Column(children: _spaced([runway, cash, tools, owner, debts, ai, goals, recent]));
+                : Column(children: _spaced([runway, cash, tools, owner, if (hasDebts) debts, ai, goals, recent]));
 
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 96),
@@ -161,12 +162,15 @@ class _Shortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
     return Row(
       children: [
         Expanded(
           child: _ShortcutTile(
-            icon: Icons.auto_awesome_outlined,
+            icon: Icons.auto_awesome,
             label: 'Tanya AI',
+            color: pal.primary,
+            soft: pal.primarySoft,
             onTap: () => pushScreen(context, const AiAssistantScreen()),
           ),
         ),
@@ -175,6 +179,8 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.science_outlined,
             label: 'Simulasi',
+            color: pal.info,
+            soft: pal.infoSoft,
             onTap: () => pushScreen(context, const SimulationScreen()),
           ),
         ),
@@ -183,6 +189,8 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.flag_outlined,
             label: 'Target',
+            color: pal.accent,
+            soft: pal.accentSoft,
             onTap: () => pushScreen(context, const SavingsGoalsScreen()),
           ),
         ),
@@ -191,6 +199,8 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.category_outlined,
             label: 'Kategori',
+            color: pal.warning,
+            soft: pal.warningSoft,
             onTap: () => pushScreen(context, const CategoriesListScreen()),
           ),
         ),
@@ -202,26 +212,41 @@ class _Shortcuts extends StatelessWidget {
 class _ShortcutTile extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color color;
+  final Color soft;
   final VoidCallback onTap;
 
-  const _ShortcutTile({required this.icon, required this.label, required this.onTap});
+  const _ShortcutTile({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.soft,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return FlundsCard(
-      radius: 16,
+      radius: 18,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: context.pal.primary, size: 24),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(14)),
+            child: Icon(icon, color: color, size: 22),
+          ),
           const SizedBox(height: 8),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -339,16 +364,21 @@ class _GoalsSection extends StatelessWidget {
             ),
           )
         else
-          SizedBox(
-            height: 172,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: goals.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => GoalCard(
-                goal: goals[i],
-                width: 224,
-                onTap: () => pushScreen(context, const SavingsGoalsScreen()),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < goals.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    GoalCard(
+                      goal: goals[i],
+                      width: 224,
+                      onTap: () => pushScreen(context, const SavingsGoalsScreen()),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

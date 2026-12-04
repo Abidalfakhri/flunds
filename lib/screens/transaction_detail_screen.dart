@@ -14,7 +14,7 @@ class TransactionDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Transaksi')),
+      appBar: AppBar(title: const Text('Detail transaksi')),
       body: ListenableBuilder(
         listenable: appData,
         builder: (context, _) {

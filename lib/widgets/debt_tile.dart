@@ -69,7 +69,7 @@ class DebtTile extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    formatRupiahCompact(debt.amount),
+                    formatRupiah(debt.amount),
                     style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                 ),
@@ -102,7 +102,7 @@ class _PaidButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 34),
+          constraints: const BoxConstraints(minHeight: 40),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(

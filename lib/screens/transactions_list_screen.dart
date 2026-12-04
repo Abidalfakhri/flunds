@@ -4,8 +4,8 @@ import '../models/transaction_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/navigation.dart';
-import '../utils/responsive.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/flunds_card.dart';
 import '../widgets/transaction_tile.dart';
 import 'transaction_detail_screen.dart';
 
@@ -212,6 +212,18 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
         deleteButtonTooltipMessage: 'Hapus filter',
       );
 
+  List<MapEntry<DateTime, List<TransactionItem>>> _groupByDay(List<TransactionItem> items) {
+    final groups = <MapEntry<DateTime, List<TransactionItem>>>[];
+    for (final t in items) {
+      final day = DateTime(t.date.year, t.date.month, t.date.day);
+      if (groups.isEmpty || groups.last.key != day) {
+        groups.add(MapEntry(day, <TransactionItem>[]));
+      }
+      groups.last.value.add(t);
+    }
+    return groups;
+  }
+
   Widget _summary(BuildContext context, List<TransactionItem> filtered) {
     final pal = context.pal;
     var income = 0;
@@ -223,35 +235,39 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
         expense += t.amount;
       }
     }
+    final net = income - expense;
 
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              style: Theme.of(context).textTheme.bodySmall,
-              children: [
-                TextSpan(text: '${filtered.length} transaksi'),
-                TextSpan(
-                  text: '   Masuk ${formatRupiahCompact(income)}',
-                  style: TextStyle(color: pal.income, fontWeight: FontWeight.w600),
-                ),
-                TextSpan(
-                  text: '   Keluar ${formatRupiahCompact(expense)}',
-                  style: TextStyle(color: pal.expense, fontWeight: FontWeight.w600),
-                ),
-              ],
+        Row(
+          children: [
+            Expanded(child: _MiniStat(label: 'Masuk', value: formatRupiahCompact(income), color: pal.income)),
+            const SizedBox(width: 8),
+            Expanded(child: _MiniStat(label: 'Keluar', value: formatRupiahCompact(expense), color: pal.expense)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _MiniStat(
+                label: 'Selisih',
+                value: formatRupiahCompact(net),
+                color: net >= 0 ? pal.income : pal.expense,
+              ),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          ],
+        ),
+        SizedBox(
+          height: 40,
+          child: Row(
+            children: [
+              Expanded(child: Text('${filtered.length} transaksi', style: Theme.of(context).textTheme.bodySmall)),
+              if (_activeFilterCount > 0 || _query.isNotEmpty)
+                TextButton(
+                  onPressed: _resetFilters,
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  child: const Text('Atur ulang'),
+                ),
+            ],
           ),
         ),
-        if (_activeFilterCount > 0 || _query.isNotEmpty)
-          TextButton(
-            onPressed: _resetFilters,
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-            child: const Text('Atur ulang'),
-          ),
       ],
     );
   }
@@ -267,6 +283,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
             _categoryFilter = 'Semua';
           }
           final filtered = _apply(appData.transactions);
+          final groups = _groupByDay(filtered);
 
           return Center(
             child: ConstrainedBox(
@@ -316,11 +333,17 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                     child: _activeFilterChips(),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     child: _summary(context, filtered),
                   ),
                   Expanded(
-                    child: filtered.isEmpty
+                    child: appData.transactions.isEmpty
+                        ? const EmptyState(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'Belum ada transaksi',
+                            message: 'Tekan Catat untuk mencatat uang masuk atau keluar pertamamu.',
+                          )
+                        : filtered.isEmpty
                         ? EmptyState(
                             icon: Icons.search_off,
                             title: 'Tidak ada transaksi',
@@ -330,14 +353,10 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                           )
                         : ListView.builder(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
-                            itemCount: filtered.length,
-                            itemBuilder: (context, i) => TransactionTile(
-                              item: filtered[i],
-                              showDivider: i < filtered.length - 1,
-                              onTap: () => pushScreen(
-                                context,
-                                TransactionDetailScreen(transactionId: filtered[i].id),
-                              ),
+                            itemCount: groups.length,
+                            itemBuilder: (context, i) => _DayGroup(
+                              date: groups[i].key,
+                              items: groups[i].value,
                             ),
                           ),
                   ),
@@ -346,6 +365,91 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _MiniStat({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return FlundsCard(
+      radius: 14,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: text.bodySmall),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: text.titleMedium?.copyWith(color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayGroup extends StatelessWidget {
+  final DateTime date;
+  final List<TransactionItem> items;
+
+  const _DayGroup({required this.date, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final text = Theme.of(context).textTheme;
+    var net = 0;
+    for (final t in items) {
+      net += appData.categoryById(t.categoryId).isIncome ? t.amount : -t.amount;
+    }
+    final netColor = net > 0 ? pal.income : (net < 0 ? pal.expense : pal.muted);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(formatDateGroup(date), style: text.titleSmall?.copyWith(color: pal.muted)),
+                ),
+                Text(
+                  '${net > 0 ? '+' : ''}${formatRupiahCompact(net)}',
+                  style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: netColor),
+                ),
+              ],
+            ),
+          ),
+          FlundsCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  TransactionTile(
+                    item: items[i],
+                    showDate: false,
+                    showDivider: i < items.length - 1,
+                    onTap: () => pushScreen(context, TransactionDetailScreen(transactionId: items[i].id)),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

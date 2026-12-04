@@ -44,85 +44,69 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final sidePadding = context.isExpanded ? 32.0 : 18.0;
     final maxWidth = context.isExpanded ? 980.0 : 720.0;
 
     return Scaffold(
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: appData,
-          builder: (context, _) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 8),
-                  child: ContentBounds(
-                    maxWidth: maxWidth,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Analisis usaha', style: text.headlineSmall),
-                              const SizedBox(height: 4),
-                              Text('Kas ${appData.businessName} bulan ini', style: text.bodySmall),
-                            ],
-                          ),
-                        ),
-                        IconButton.filledTonal(
-                          onPressed: _shareSummary,
-                          tooltip: 'Salin ringkasan kas',
-                          icon: const Icon(Icons.ios_share_outlined, size: 19),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                TabBar(
-                  controller: _tabController,
-                  tabs: const [
-                    Tab(text: 'Ringkasan'),
-                    Tab(text: 'Simulasi'),
-                  ],
-                ),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 40),
-                        child: ContentBounds(
-                          maxWidth: maxWidth,
-                          child: appData.transactions.isEmpty
-                              ? const EmptyState(
-                                  icon: Icons.bar_chart_outlined,
-                                  title: 'Belum ada data',
-                                  message: 'Catat transaksi dulu, lalu analisisnya muncul di sini.',
-                                )
-                              : const _SummaryTab(),
-                        ),
-                      ),
-                      const SimulationTabView(),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+      appBar: AppBar(
+        title: const Text('Analisis'),
+        actions: [
+          IconButton(
+            onPressed: _shareSummary,
+            tooltip: 'Salin ringkasan kas',
+            icon: const Icon(Icons.ios_share_outlined),
+          ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(text: 'Ringkasan'),
+            Tab(text: 'Simulasi'),
+          ],
         ),
+      ),
+      body: ListenableBuilder(
+        listenable: appData,
+        builder: (context, _) {
+          return TabBarView(
+            controller: _tabController,
+            children: [
+              SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 40),
+                child: ContentBounds(
+                  maxWidth: maxWidth,
+                  child: appData.transactions.isEmpty
+                      ? const EmptyState(
+                          icon: Icons.bar_chart_outlined,
+                          title: 'Belum ada data',
+                          message: 'Catat transaksi dulu, lalu analisisnya muncul di sini.',
+                        )
+                      : const _SummaryTab(),
+                ),
+              ),
+              const SimulationTabView(),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _SummaryTab extends StatelessWidget {
+class _SummaryTab extends StatefulWidget {
   const _SummaryTab();
 
   @override
+  State<_SummaryTab> createState() => _SummaryTabState();
+}
+
+class _SummaryTabState extends State<_SummaryTab> {
+  bool _monthOnly = true;
+
+  @override
   Widget build(BuildContext context) {
+    final period = _monthOnly ? 'Bulan ini' : 'Semua waktu';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -142,15 +126,28 @@ class _SummaryTab extends StatelessWidget {
         const SizedBox(height: 8),
         const _CashflowTrendCard(),
         const SizedBox(height: 24),
-        const SectionHeader(title: 'Pengeluaran per kategori', subtitle: 'Sepanjang waktu'),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: true, label: Text('Bulan ini')),
+              ButtonSegment(value: false, label: Text('Semua waktu')),
+            ],
+            selected: {_monthOnly},
+            onSelectionChanged: (s) => setState(() => _monthOnly = s.first),
+          ),
+        ),
+        const SizedBox(height: 16),
+        SectionHeader(title: 'Pengeluaran per kategori', subtitle: period),
         const SizedBox(height: 8),
-        const _CategoryBreakdownCard(type: CategoryType.expense),
+        _CategoryBreakdownCard(type: CategoryType.expense, monthOnly: _monthOnly),
         const SizedBox(height: 24),
-        const SectionHeader(title: 'Pemasukan per kategori', subtitle: 'Sepanjang waktu'),
+        SectionHeader(title: 'Pemasukan per kategori', subtitle: period),
         const SizedBox(height: 8),
-        const _CategoryBreakdownCard(type: CategoryType.income),
+        _CategoryBreakdownCard(type: CategoryType.income, monthOnly: _monthOnly),
         const SizedBox(height: 24),
-        const SectionHeader(title: 'Usaha dan pribadi', subtitle: 'Sepanjang waktu'),
+        const SectionHeader(title: 'Usaha dan pribadi', subtitle: 'Semua waktu'),
         const SizedBox(height: 8),
         const _BusinessVsPersonalCard(),
       ],
@@ -170,13 +167,8 @@ class _SummaryGrid extends StatelessWidget {
     final margin = income > 0 ? (net / income * 100) : 0.0;
     final netColor = net >= 0 ? pal.income : pal.expense;
 
-    return GridView.count(
-      crossAxisCount: context.isExpanded ? 4 : 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.7,
+    return ResponsiveWrap(
+      columns: context.isExpanded ? 4 : 2,
       children: [
         StatCard(
           label: 'Pemasukan',
@@ -318,7 +310,8 @@ class _BudgetRow extends StatelessWidget {
     final budget = category.monthlyBudget!;
     final usage = budget == 0 ? 0.0 : spent / budget;
     final over = usage >= 1.0;
-    final barColor = over ? pal.expense : (usage >= 0.9 ? pal.warning : category.color);
+    final tone = pal.tone(category.color);
+    final barColor = over ? pal.expense : (usage >= 0.9 ? pal.warning : tone);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -330,7 +323,7 @@ class _BudgetRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(category.icon, size: 16, color: category.color),
+              Icon(category.icon, size: 16, color: tone),
               const SizedBox(width: 8),
               Expanded(child: Text(category.name, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
               Text(
@@ -409,7 +402,7 @@ class _CashflowTrendCard extends StatelessWidget {
                           Text(
                             '${e.key.day}',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 9.5, color: pal.muted),
+                            style: TextStyle(fontSize: 10.5, color: pal.muted),
                           ),
                         ],
                       ),
@@ -454,17 +447,18 @@ class _LegendDot extends StatelessWidget {
 
 class _CategoryBreakdownCard extends StatelessWidget {
   final CategoryType type;
+  final bool monthOnly;
 
-  const _CategoryBreakdownCard({required this.type});
+  const _CategoryBreakdownCard({required this.type, required this.monthOnly});
 
   @override
   Widget build(BuildContext context) {
-    final entries = appData.categoryBreakdown(type);
+    final entries = appData.categoryBreakdown(type, thisMonthOnly: monthOnly);
     final total = entries.fold<int>(0, (sum, e) => sum + e.value);
 
     if (entries.isEmpty) {
       return FlundsCard(
-        child: Text('Belum ada data untuk kategori ini.', style: Theme.of(context).textTheme.bodySmall),
+        child: Text('Belum ada data untuk periode ini.', style: Theme.of(context).textTheme.bodySmall),
       );
     }
 
@@ -502,6 +496,7 @@ class _BreakdownRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final text = Theme.of(context).textTheme;
+    final tone = pal.tone(category.color);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -517,10 +512,10 @@ class _BreakdownRow extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: category.color.withValues(alpha: 0.16),
+                  color: tone.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(category.icon, size: 16, color: category.color),
+                child: Icon(category.icon, size: 16, color: tone),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -545,7 +540,7 @@ class _BreakdownRow extends StatelessWidget {
                     value: share.clamp(0.0, 1.0).toDouble(),
                     minHeight: 6,
                     backgroundColor: pal.line,
-                    valueColor: AlwaysStoppedAnimation<Color>(category.color),
+                    valueColor: AlwaysStoppedAnimation<Color>(tone),
                   ),
                 ),
               ),

@@ -4,6 +4,7 @@ import '../models/savings_goal.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/date_field.dart';
 
 const _goalIconChoices = [
   Icons.flag_outlined,
@@ -171,11 +172,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   decoration: const InputDecoration(labelText: 'Sudah terkumpul', prefixText: 'Rp '),
                 ),
                 const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.event_outlined, size: 16),
-                  label: Text('Tercapai sebelum ${formatDateFull(_targetDate)}'),
-                ),
+                DateField(label: 'Tercapai sebelum', value: _targetDate, onTap: _pickDate),
                 const SizedBox(height: 18),
                 Text('Ikon', style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 8),
@@ -191,11 +188,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: selected ? _color.withValues(alpha: 0.15) : context.pal.surface,
+                          color: selected ? context.pal.tone(_color).withValues(alpha: 0.15) : context.pal.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: selected ? _color : context.pal.line, width: selected ? 1.6 : 1),
+                          border: Border.all(color: selected ? context.pal.tone(_color) : context.pal.line, width: selected ? 1.6 : 1),
                         ),
-                        child: Icon(icon, size: 19, color: selected ? _color : context.pal.muted),
+                        child: Icon(icon, size: 19, color: selected ? context.pal.tone(_color) : context.pal.muted),
                       ),
                     );
                   }).toList(),

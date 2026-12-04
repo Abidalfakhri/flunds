@@ -7,6 +7,7 @@ import '../screens/transactions_list_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import 'bottom_nav.dart';
+import 'flunds_mark.dart';
 import 'nav_destinations.dart';
 import 'quick_add_sheet.dart';
 
@@ -72,13 +73,7 @@ class AppShell extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Column(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: pal.primary, borderRadius: BorderRadius.circular(12)),
-                    alignment: Alignment.center,
-                    child: Icon(Icons.eco_outlined, color: pal.onPrimary, size: 20),
-                  ),
+                  const FlundsMark(size: 40),
                   const SizedBox(height: 18),
                   if (extended)
                     FloatingActionButton.extended(

@@ -9,6 +9,7 @@ final _rupiahFull = NumberFormat.currency(
 
 final _dateFull = DateFormat('d MMM yyyy', 'id_ID');
 final _dateShort = DateFormat('d/M/yy');
+final _dateGroup = DateFormat('EEEE, d MMMM yyyy', 'id_ID');
 
 String formatRupiah(int amount) => _rupiahFull.format(amount);
 
@@ -41,6 +42,15 @@ String _trimZero(double value) {
 String formatDateFull(DateTime date) => _dateFull.format(date);
 
 String formatDateShort(DateTime date) => _dateShort.format(date);
+
+String formatDateGroup(DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final diff = today.difference(DateTime(date.year, date.month, date.day)).inDays;
+  if (diff == 0) return 'Hari ini';
+  if (diff == 1) return 'Kemarin';
+  return _dateGroup.format(date);
+}
 
 String formatDateRelative(DateTime date) {
   final now = DateTime.now();

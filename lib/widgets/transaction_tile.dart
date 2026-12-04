@@ -8,12 +8,14 @@ class TransactionTile extends StatelessWidget {
   final TransactionItem item;
   final VoidCallback? onTap;
   final bool showDivider;
+  final bool showDate;
 
   const TransactionTile({
     super.key,
     required this.item,
     this.onTap,
     this.showDivider = false,
+    this.showDate = true,
   });
 
   @override
@@ -24,6 +26,8 @@ class TransactionTile extends StatelessWidget {
     final isIncome = category.isIncome;
     final amountColor = isIncome ? pal.income : pal.expense;
     final sign = isIncome ? '+' : '-';
+    final tone = pal.tone(category.color);
+    final subtitle = showDate ? '${category.name}, ${formatDateShort(item.date)}' : category.name;
 
     return InkWell(
       onTap: onTap,
@@ -38,10 +42,10 @@ class TransactionTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: category.color.withValues(alpha: 0.16),
+                color: tone.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(category.icon, size: 19, color: category.color),
+              child: Icon(category.icon, size: 19, color: tone),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -59,7 +63,7 @@ class TransactionTile extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${category.name}, ${formatDateShort(item.date)}',
+                          subtitle,
                           style: text.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -75,7 +79,7 @@ class TransactionTile extends StatelessWidget {
                           ),
                           child: Text(
                             'Pribadi',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: pal.accent),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pal.isDark ? pal.accent : pal.text),
                           ),
                         ),
                       ],
@@ -88,7 +92,7 @@ class TransactionTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                '$sign${formatRupiahCompact(item.amount)}',
+                '$sign${formatRupiah(item.amount)}',
                 style: TextStyle(color: amountColor, fontWeight: FontWeight.w700, fontSize: 13.5),
               ),
             ),

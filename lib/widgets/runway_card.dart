@@ -27,16 +27,49 @@ class RunwayCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [pal.heroStart, pal.heroEnd],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: pal.isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: pal.heroEnd.withValues(alpha: 0.28),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
       ),
-      child: Column(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -40,
+              top: -50,
+              child: _Orb(size: 170, alpha: 0.07),
+            ),
+            Positioned(
+              right: 30,
+              bottom: -60,
+              child: _Orb(size: 120, alpha: 0.05),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
+              child: _content(context, text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, TextTheme text) {
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -67,7 +100,7 @@ class RunwayCard extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '$runwayDays ', style: text.displaySmall?.copyWith(color: Colors.white)),
+                  TextSpan(text: '$runwayDays ', style: text.displaySmall?.copyWith(color: Colors.white, fontSize: 40)),
                   const TextSpan(text: 'hari', style: TextStyle(color: Colors.white70, fontSize: 16)),
                 ],
               ),
@@ -80,7 +113,7 @@ class RunwayCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                 value: progress,
-                minHeight: 8,
+                minHeight: 10,
                 backgroundColor: Colors.white.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
@@ -103,6 +136,26 @@ class RunwayCard extends StatelessWidget {
             ],
           ),
         ],
+      );
+  }
+}
+
+class _Orb extends StatelessWidget {
+  final double size;
+  final double alpha;
+
+  const _Orb({required this.size, required this.alpha});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+        ),
       ),
     );
   }

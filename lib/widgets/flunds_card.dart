@@ -9,6 +9,9 @@ class FlundsCard extends StatelessWidget {
   final Color? borderColor;
   final double radius;
 
+  /// Bayangan lembut. Dimatikan otomatis untuk kartu berwarna/tanpa garis.
+  final bool elevated;
+
   const FlundsCard({
     super.key,
     required this.child,
@@ -16,24 +19,33 @@ class FlundsCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.radius = 18,
+    this.radius = 20,
+    this.elevated = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
     final padded = Padding(padding: padding, child: child);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: BorderSide(color: borderColor ?? pal.line),
+    );
+    final showShadow = elevated && color == null;
 
     return SizedBox(
       width: double.infinity,
-      child: Material(
-        color: color ?? pal.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          side: BorderSide(color: borderColor ?? pal.line),
+          boxShadow: showShadow ? pal.softShadow : const [],
         ),
-        child: onTap == null ? padded : InkWell(onTap: onTap, child: padded),
+        child: Material(
+          color: color ?? pal.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: shape,
+          child: onTap == null ? padded : InkWell(onTap: onTap, child: padded),
+        ),
       ),
     );
   }

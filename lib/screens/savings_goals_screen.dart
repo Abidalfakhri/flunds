@@ -69,23 +69,20 @@ class SavingsGoalsScreen extends StatelessWidget {
                       actionLabel: 'Buat target',
                       onAction: () => pushScreen(context, const GoalFormScreen()),
                     )
-                  : GridView.builder(
+                  : SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: context.gridColumns,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 0.85,
+                      child: ResponsiveWrap(
+                        columns: context.gridColumns,
+                        gap: 14,
+                        children: [
+                          for (final goal in goals)
+                            GoalCard(
+                              goal: goal,
+                              onTap: () => pushScreen(context, GoalFormScreen(existing: goal)),
+                              onContribute: () => _contribute(context, goal.id, goal.name),
+                            ),
+                        ],
                       ),
-                      itemCount: goals.length,
-                      itemBuilder: (context, i) {
-                        final goal = goals[i];
-                        return GoalCard(
-                          goal: goal,
-                          onTap: () => pushScreen(context, GoalFormScreen(existing: goal)),
-                          onContribute: () => _contribute(context, goal.id, goal.name),
-                        );
-                      },
                     ),
             ),
           );

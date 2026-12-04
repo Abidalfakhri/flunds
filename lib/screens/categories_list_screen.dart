@@ -94,6 +94,7 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final text = Theme.of(context).textTheme;
+    final tone = pal.tone(category.color);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -107,10 +108,10 @@ class _CategoryTile extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: category.color.withValues(alpha: 0.16),
+                color: tone.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(category.icon, color: category.color, size: 18),
+              child: Icon(category.icon, color: tone, size: 18),
             ),
             const SizedBox(width: 12),
             Expanded(

@@ -4,6 +4,7 @@ import '../models/debt_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/date_field.dart';
 
 class DebtFormScreen extends StatefulWidget {
   final DebtItem? existing;
@@ -166,11 +167,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: _pickDueDate,
-                  icon: const Icon(Icons.event_outlined, size: 16),
-                  label: Text('Jatuh tempo ${formatDateFull(_dueDate)}'),
-                ),
+                DateField(label: 'Jatuh tempo', value: _dueDate, onTap: _pickDueDate),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _noteController,

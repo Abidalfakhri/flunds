@@ -48,6 +48,9 @@ dependencies:
   firebase_ai: ^5.0.0
   firebase_app_check: ^0.5.2
 
+  # Menyimpan pengaturan aplikasi (tema, ukuran teks, dll).
+  shared_preferences: ^2.3.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

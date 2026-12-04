@@ -4,6 +4,7 @@ import '../models/category.dart';
 import '../models/transaction_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/date_field.dart';
 import 'category_form_screen.dart';
 
 class TransactionFormScreen extends StatefulWidget {
@@ -188,11 +189,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    OutlinedButton.icon(
-                      onPressed: _pickDate,
-                      icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                      label: Text('Tanggal ${formatDateFull(_date)}'),
-                    ),
+                    DateField(label: 'Tanggal', value: _date, onTap: _pickDate),
                     const SizedBox(height: 14),
                     Text('Kategori', style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 8),
@@ -202,7 +199,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       children: [
                         for (final c in categories)
                           ChoiceChip(
-                            avatar: Icon(c.icon, size: 16, color: c.id == _categoryId ? context.pal.primary : context.pal.muted),
+                            avatar: Icon(c.icon, size: 16, color: c.id == selectedCategoryId ? context.pal.primary : context.pal.muted),
                             label: Text(c.name),
                             selected: c.id == selectedCategoryId,
                             onSelected: (_) => setState(() => _categoryId = c.id),

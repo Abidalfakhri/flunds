@@ -2,47 +2,21 @@ import 'package:flutter/material.dart';
 
 class Breakpoints {
   static const compact = 600.0;
-  static const medium = 905.0;
   static const expanded = 1240.0;
 }
 
 extension ResponsiveContext on BuildContext {
-  Size get screenSize => MediaQuery.sizeOf(this);
-
-  double get screenWidth => screenSize.width;
-  double get screenHeight => screenSize.height;
-
-  bool get isLandscape => screenWidth > screenHeight;
-  bool get isShortScreen => screenHeight < 650;
-  bool get isCompactLayout => isLandscape || isShortScreen;
-
-  bool get isCompact => screenWidth < Breakpoints.compact;
-
-  bool get isMedium =>
-      screenWidth >= Breakpoints.compact &&
-      screenWidth < Breakpoints.expanded;
+  double get screenWidth => MediaQuery.sizeOf(this).width;
 
   bool get isExpanded => screenWidth >= Breakpoints.expanded;
 
   bool get useRailNavigation => screenWidth >= Breakpoints.compact;
 
   int get gridColumns {
-    if (isExpanded) return 4;
-    if (screenWidth >= 900) return 3;
-    return 2;
+    if (isExpanded) return 3;
+    if (useRailNavigation) return 2;
+    return 1;
   }
-
-  double get horizontalPadding {
-    if (isExpanded) return 32;
-    if (isMedium) return 24;
-    return 16;
-  }
-
-  double get verticalPadding => isCompactLayout ? 12 : 24;
-
-  double get contentSpacing => isCompactLayout ? 12 : 20;
-
-  double get responsiveHeightFactor => isCompactLayout ? 0.85 : 1.0;
 }
 
 class ContentBounds extends StatelessWidget {
@@ -63,6 +37,35 @@ class ContentBounds extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,
       ),
+    );
+  }
+}
+
+class ResponsiveWrap extends StatelessWidget {
+  final int columns;
+  final double gap;
+  final List<Widget> children;
+
+  const ResponsiveWrap({
+    super.key,
+    required this.children,
+    this.columns = 2,
+    this.gap = 10,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final child in children) SizedBox(width: width, child: child),
+          ],
+        );
+      },
     );
   }
 }

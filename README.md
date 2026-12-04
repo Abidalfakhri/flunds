@@ -168,7 +168,19 @@ Flunds dikembangkan secara bertahap dengan fokus pada pengelolaan keuangan UMKM,
   (`lib/ai/local_advisor.dart`) yang dihitung dari data di perangkat.
 - Ganti model utama tanpa mengubah kode:
   `flutter build apk --release --dart-define=AI_MODEL=gemini-3.8-flash`
-- Debug token App Check harus terdaftar di Firebase Console > App Check > Manage debug tokens.
+- App Check (wajib sejak Firebase memaksa enforcement 2 Nov 2026):
+  - Mode bawaan `debug`: AI jalan di APK mana saja, tanpa Play Store. Daftarkan token SEKALI di
+    Firebase Console > App Check > Apps > Android > Manage debug tokens.
+  - Beri token lewat build, jangan di kode: `--dart-define=APPCHECK_DEBUG_TOKEN=uuid-anda`
+  - Untuk rilis Play Store: `--dart-define=APPCHECK_MODE=playintegrity` (hanya lolos jika dipasang dari Play).
+- Jika AI gagal: buka Asisten AI > ikon denyut jantung (Diagnosa AI). Layar itu memeriksa Firebase,
+  App Check, dan panggilan Gemini, lalu menampilkan penyebab dan cara memperbaikinya.
+
+## Halaman Akun
+
+- Profil (`lib/screens/profile_screen.dart`): ubah nama, usaha, jenis usaha; ubah kata sandi; email atur ulang; hapus akun.
+- Pengaturan aplikasi (`lib/screens/app_settings_screen.dart`): tema, ukuran teks, sembunyikan saldo, AI online on/off, diagnosa AI, data, tentang. Tersimpan di perangkat lewat `shared_preferences`.
+- Pengaturan usaha tetap di `business_settings_screen.dart`.
 
 ## Build APK
 
@@ -177,3 +189,16 @@ flutter pub get
 flutter build apk --release
 # hasil: build/app/outputs/flutter-apk/app-release.apk
 ```
+
+## Catatan Desain
+
+- Warna dan tipografi diatur di `lib/theme/app_theme.dart`. Warna teks dan status sudah diuji kontrasnya minimal 4,5 banding 1 (WCAG AA) pada latar terang maupun gelap.
+- Warna kategori dan target otomatis dicerahkan di mode gelap lewat `pal.tone(warna)` supaya ikon tetap terbaca.
+- Ukuran kartu mengikuti isi dan skala teks perangkat, jadi tidak ada tinggi tetap yang bisa overflow.
+- Ikon aplikasi dibuat dari bentuk yang sama dengan widget `FlundsMark`.
+
+## Sebelum Rilis
+
+1. Buat keystore sendiri lalu atur `signingConfigs` di `android/app/build.gradle.kts`. Saat ini build release masih memakai kunci debug.
+2. Ganti `com.example.flunds` dengan ID aplikasi milik sendiri, lalu daftarkan ulang aplikasi Android di Firebase dan unduh `google-services.json` yang baru.
+3. Unduh font Sora dan Plus Jakarta Sans, simpan di `assets/google_fonts/`, lalu daftarkan di `pubspec.yaml` supaya font tampil benar saat pertama dibuka tanpa internet.

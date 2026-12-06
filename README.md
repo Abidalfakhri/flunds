@@ -4,8 +4,8 @@ Flunds adalah aplikasi berbasis Flutter yang dirancang untuk membantu pelaku UMK
 
 ## Unduh Aplikasi
 
-- Android (APK release): ISI_LINK_GITHUB_RELEASE_ATAU_GOOGLE_DRIVE
-- Versi: 1.0.0
+- Android (APK release): https://github.com/Abidalfakhri/flunds/releases/tag/v1.0.1
+- Versi: 1.0.1
 
 ## Anggota Kelompok dan Kontribusi
 

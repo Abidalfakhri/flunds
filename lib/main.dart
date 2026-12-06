@@ -5,7 +5,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'ai/app_check_setup.dart';
-import 'data/app_settings.dart';
 import 'data/auth_service.dart';
 import 'firebase_options.dart';
 import 'screens/auth/login_screen.dart';
@@ -22,7 +21,6 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await initAppCheck();
-  await appSettings.load();
 
   await auth.initialize();
   runApp(const FlundsApp());
@@ -34,21 +32,14 @@ class FlundsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([themeController, appSettings]),
+      listenable: themeController,
       builder: (context, _) => MaterialApp(
         title: 'Flunds',
         debugShowCheckedModeBanner: false,
         theme: FlundsTheme.light,
         darkTheme: FlundsTheme.dark,
         themeMode: themeController.mode,
-        builder: (context, child) {
-          final media = MediaQuery.of(context);
-          final scale = media.textScaler.scale(1) * appSettings.textScale;
-          return MediaQuery(
-            data: media.copyWith(textScaler: TextScaler.linear(scale)),
-            child: _SystemBars(child: child ?? const SizedBox.shrink()),
-          );
-        },
+        builder: (context, child) => _SystemBars(child: child ?? const SizedBox.shrink()),
         supportedLocales: const [
           Locale('id', 'ID'),
           Locale('en', 'US'),

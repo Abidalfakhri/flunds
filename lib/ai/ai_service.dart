@@ -10,10 +10,7 @@ import 'app_check_setup.dart';
 class AiException implements Exception {
   final String message;
 
-  /// true jika layar Diagnosa AI berguna untuk menelusuri penyebabnya.
-  final bool diagnosable;
-
-  const AiException(this.message, {this.diagnosable = false});
+  const AiException(this.message);
 
   @override
   String toString() => message;
@@ -43,9 +40,6 @@ enum _Kind {
   denied, // 403 / API belum aktif -> berhenti
   blocked, // diblokir filter keamanan -> berhenti
 }
-
-bool _diagnosable(_Kind k) =>
-    k != _Kind.offline && k != _Kind.quota && k != _Kind.blocked;
 
 bool _isFatal(_Kind k) =>
     k == _Kind.offline ||
@@ -85,13 +79,6 @@ class AiService {
     _ModelSpec('gemini-4-hydrogen', 'Gemini 4 Hydrogen', ThinkingLevel.low,
         const Duration(seconds: 20)),
   ];
-
-  /// Nama model pertama di rantai (dipakai layar Diagnosa).
-  static String get primaryModelName => _chain.first.name;
-
-  /// Terjemahan error mentah ke pesan singkat untuk layar Diagnosa.
-  static String describeError(Object e) =>
-      e is FirebaseAIException ? e.message : e.toString();
 
   static const Duration _idleTimeout = Duration(seconds: 15);
 
@@ -317,10 +304,7 @@ class AiService {
                 '(percobaan $attempt, $kind): ${_rawMessage(e)}');
 
             if (received || _isFatal(kind)) {
-              throw AiException(
-                await _messageFor(kind),
-                diagnosable: _diagnosable(kind),
-              );
+              throw AiException(await _messageFor(kind));
             }
 
             lastKind = kind;
@@ -333,10 +317,7 @@ class AiService {
         }
       }
 
-      throw AiException(
-        await _messageFor(lastKind),
-        diagnosable: _diagnosable(lastKind),
-      );
+      throw AiException(await _messageFor(lastKind));
     } finally {
       status.value = null;
     }
@@ -390,11 +371,8 @@ class AiService {
     }
     if (m.contains('app check') ||
         m.contains('app-check') ||
-        m.contains('app_check') ||
         m.contains('appcheck') ||
-        m.contains('attestation') ||
-        m.contains('play integrity') ||
-        m.contains('integrity')) {
+        m.contains('attestation')) {
       return _Kind.appCheck;
     }
     if (m.contains('location') && m.contains('not supported')) {
@@ -439,8 +417,9 @@ class AiService {
   Future<String> _messageFor(_Kind kind) async {
     switch (kind) {
       case _Kind.timeout:
+        final hint = kDebugMode ? '\n[debug] ${await probeAppCheck()}' : '';
         return 'AI belum merespons setelah mencoba beberapa model. '
-            'Periksa koneksi internet lalu coba lagi.';
+            'Periksa koneksi internet lalu coba lagi.$hint';
       case _Kind.transient:
         return 'Server AI sedang sibuk. Silakan coba lagi beberapa saat.';
       case _Kind.quota:
@@ -455,13 +434,13 @@ class AiService {
         return 'Tidak dapat terhubung ke internet. '
             'Periksa koneksi lalu coba lagi.';
       case _Kind.appCheck:
-        if (AppCheckInfo.usesDebugProvider) {
-          return 'Verifikasi keamanan (App Check) ditolak. Debug token '
-              'aplikasi belum terdaftar di Firebase Console. Buka Diagnosa '
-              'AI untuk melihat token dan langkah perbaikannya.';
+        if (kDebugMode) {
+          return 'App Check menolak token (HTTP 403). Pastikan debug token '
+              'di lib/ai/app_check_setup.dart sudah didaftarkan di '
+              'Firebase Console > App Check > Manage debug tokens.';
         }
-        return 'Verifikasi keamanan (App Check) ditolak. Mode Play Integrity '
-            'hanya lolos jika aplikasi dipasang dari Google Play.';
+        return 'Verifikasi keamanan aplikasi gagal. '
+            'Pastikan aplikasi dipasang dari sumber resmi lalu coba lagi.';
       case _Kind.region:
         return 'Fitur AI belum tersedia di wilayah Anda.';
       case _Kind.denied:

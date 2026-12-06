@@ -12,17 +12,7 @@ class FlundsBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.pal.surface,
         border: Border(top: BorderSide(color: context.pal.line)),
-        boxShadow: context.pal.isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
       ),
       child: NavigationBar(
         selectedIndex: currentIndex,

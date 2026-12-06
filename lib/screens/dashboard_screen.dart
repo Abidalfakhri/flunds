@@ -162,15 +162,12 @@ class _Shortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pal = context.pal;
     return Row(
       children: [
         Expanded(
           child: _ShortcutTile(
-            icon: Icons.auto_awesome,
+            icon: Icons.auto_awesome_outlined,
             label: 'Tanya AI',
-            color: pal.primary,
-            soft: pal.primarySoft,
             onTap: () => pushScreen(context, const AiAssistantScreen()),
           ),
         ),
@@ -179,8 +176,6 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.science_outlined,
             label: 'Simulasi',
-            color: pal.info,
-            soft: pal.infoSoft,
             onTap: () => pushScreen(context, const SimulationScreen()),
           ),
         ),
@@ -189,8 +184,6 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.flag_outlined,
             label: 'Target',
-            color: pal.accent,
-            soft: pal.accentSoft,
             onTap: () => pushScreen(context, const SavingsGoalsScreen()),
           ),
         ),
@@ -199,8 +192,6 @@ class _Shortcuts extends StatelessWidget {
           child: _ShortcutTile(
             icon: Icons.category_outlined,
             label: 'Kategori',
-            color: pal.warning,
-            soft: pal.warningSoft,
             onTap: () => pushScreen(context, const CategoriesListScreen()),
           ),
         ),
@@ -212,33 +203,20 @@ class _Shortcuts extends StatelessWidget {
 class _ShortcutTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
-  final Color soft;
   final VoidCallback onTap;
 
-  const _ShortcutTile({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.soft,
-    required this.onTap,
-  });
+  const _ShortcutTile({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return FlundsCard(
-      radius: 18,
+      radius: 16,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(14)),
-            child: Icon(icon, color: color, size: 22),
-          ),
+          Icon(icon, color: context.pal.primary, size: 24),
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,

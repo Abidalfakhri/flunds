@@ -4,9 +4,7 @@ import '../ai/ai_context.dart';
 import '../ai/ai_service.dart';
 import '../ai/local_advisor.dart';
 import '../data/app_data.dart';
-import '../data/app_settings.dart';
 import '../theme/app_theme.dart';
-import '../widgets/ai_diagnostics_sheet.dart';
 
 /// Chat dengan asisten keuangan AI yang membaca data kas pengguna.
 class AiAssistantScreen extends StatefulWidget {
@@ -41,7 +39,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   // Error tidak disimpan di _messages supaya tidak ikut terkirim ke AI
   // sebagai riwayat percakapan.
   String? _error;
-  bool _errorDiagnosable = false;
 
   // Penanda permintaan aktif; hasil permintaan lama diabaikan.
   int _runId = 0;
@@ -125,10 +122,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   Future<void> _run() async {
-    if (!appSettings.aiEnabled) {
-      _answerOffline();
-      return;
-    }
     final myRun = ++_runId;
 
     setState(() {
@@ -167,7 +160,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (!mounted || myRun != _runId) return;
       setState(() {
         _error = e.message;
-        _errorDiagnosable = e.diagnosable;
         _streaming = null;
       });
     } catch (_) {
@@ -190,11 +182,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       appBar: AppBar(
         title: const Text('Asisten AI'),
         actions: [
-          IconButton(
-            tooltip: 'Diagnosa AI',
-            icon: const Icon(Icons.monitor_heart_outlined),
-            onPressed: () => showAiDiagnostics(context),
-          ),
           if (_messages.isNotEmpty)
             IconButton(
               tooltip: 'Percakapan baru',
@@ -236,9 +223,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             message: _error!,
                             onRetry: _retry,
                             onOffline: _answerOffline,
-                            onDiagnose: _errorDiagnosable
-                                ? () => showAiDiagnostics(context)
-                                : null,
                           );
                         }
                         return const _TypingBubble();
@@ -278,18 +262,10 @@ class _Welcome extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [pal.heroStart, pal.heroEnd],
-                  ),
-                  boxShadow: pal.softShadow,
-                ),
-                child: const Icon(Icons.auto_awesome, color: Colors.white, size: 30),
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(color: pal.primarySoft, shape: BoxShape.circle),
+                child: Icon(Icons.auto_awesome, color: pal.primary, size: 26),
               ),
               const SizedBox(height: 14),
               Text('Tanya soal kas usahamu', style: text.titleLarge, textAlign: TextAlign.center),
@@ -340,13 +316,12 @@ class _Bubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: isUser ? pal.primary : pal.surface,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(20),
-            topRight: const Radius.circular(20),
-            bottomLeft: Radius.circular(isUser ? 20 : 5),
-            bottomRight: Radius.circular(isUser ? 5 : 20),
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
+            bottomLeft: Radius.circular(isUser ? 16 : 4),
+            bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
           border: isUser ? null : Border.all(color: pal.line),
-          boxShadow: isUser ? const [] : pal.softShadow,
         ),
         child: SelectableText(
           message.text,
@@ -420,19 +395,10 @@ class _InputBar extends StatelessWidget {
     final pal = context.pal;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 6),
+      padding: const EdgeInsets.fromLTRB(14, 8, 8, 6),
       decoration: BoxDecoration(
         color: pal.surface,
         border: Border(top: BorderSide(color: pal.line)),
-        boxShadow: pal.isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -487,13 +453,11 @@ class _ErrorBubble extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
   final VoidCallback onOffline;
-  final VoidCallback? onDiagnose;
 
   const _ErrorBubble({
     required this.message,
     required this.onRetry,
     required this.onOffline,
-    this.onDiagnose,
   });
 
   @override
@@ -531,13 +495,6 @@ class _ErrorBubble extends StatelessWidget {
                   icon: const Icon(Icons.insights_outlined, size: 16),
                   label: const Text('Jawab dari datamu'),
                 ),
-                if (onDiagnose != null)
-                  TextButton.icon(
-                    onPressed: onDiagnose,
-                    style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
-                    icon: const Icon(Icons.monitor_heart_outlined, size: 16),
-                    label: const Text('Diagnosa'),
-                  ),
               ],
             ),
           ],

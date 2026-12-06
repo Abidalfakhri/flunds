@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -54,16 +53,16 @@ class FlundsPalette extends ThemeExtension<FlundsPalette> {
 
   static const light = FlundsPalette(
     isDark: false,
-    bg: Color(0xFFF7F4EC),
+    bg: Color(0xFFFBF8F3),
     surface: Color(0xFFFFFFFF),
-    line: Color(0xFFE9E3D5),
+    line: Color(0xFFEDE7DB),
     text: Color(0xFF211D17),
     muted: Color(0xFF6F695D),
     primary: Color(0xFF1B5E4F),
     primarySoft: Color(0xFFDCEAE2),
     onPrimary: Color(0xFFFFFFFF),
-    heroStart: Color(0xFF217A64),
-    heroEnd: Color(0xFF0F3A31),
+    heroStart: Color(0xFF1B5E4F),
+    heroEnd: Color(0xFF123F36),
     accent: Color(0xFFB5512F),
     accentSoft: Color(0xFFF4E1D6),
     onAccent: Color(0xFFFFFFFF),
@@ -114,19 +113,6 @@ class FlundsPalette extends ThemeExtension<FlundsPalette> {
   @override
   FlundsPalette lerp(ThemeExtension<FlundsPalette>? other, double t) =>
       t < 0.5 || other is! FlundsPalette ? this : other;
-}
-
-extension FlundsShadow on FlundsPalette {
-  /// Bayangan lembut untuk kartu; di mode gelap dimatikan karena tidak terlihat.
-  List<BoxShadow> get softShadow => isDark
-      ? const []
-      : [
-          BoxShadow(
-            color: const Color(0xFF1B3A31).withValues(alpha: 0.07),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
-          ),
-        ];
 }
 
 extension FlundsPaletteX on BuildContext {
@@ -184,12 +170,6 @@ class FlundsTheme {
 
     return ThemeData(
       useMaterial3: true,
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: <TargetPlatform, PageTransitionsBuilder>{
-          TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
-        },
-      ),
       colorScheme: scheme,
       scaffoldBackgroundColor: p.bg,
       textTheme: textTheme,
@@ -210,7 +190,7 @@ class FlundsTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: p.line),
         ),
       ),
@@ -242,7 +222,7 @@ class FlundsTheme {
           disabledBackgroundColor: p.primary.withValues(alpha: 0.4),
           disabledForegroundColor: p.onPrimary.withValues(alpha: 0.7),
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(50),
           textStyle: body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -265,9 +245,7 @@ class FlundsTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: p.accent,
         foregroundColor: p.onAccent,
-        elevation: 3,
-        highlightElevation: 5,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        elevation: 1,
         extendedTextStyle: body.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -293,9 +271,7 @@ class FlundsTheme {
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: p.primarySoft,
-        indicatorShape: const StadiumBorder(),
-        elevation: 0,
-        height: 70,
+        height: 68,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => body.copyWith(
             fontSize: 11.5,

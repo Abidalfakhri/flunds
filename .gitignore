@@ -49,3 +49,8 @@ app.*.map.json
 
 # Visual Studio
 .vs/
+
+# Rilis
+*.jks
+key.properties
+/flunds-*.apk

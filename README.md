@@ -53,7 +53,7 @@ Pastikan perangkat pengembangan sudah memiliki:
 Clone repository:
 
 ```bash
-git clone <URL_REPOSITORY>
+git clone https://github.com/Abidalfakhri/flunds.git
 cd flunds
 ```
 
